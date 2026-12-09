@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>قاعدة سند ونور — المكتب لايف</title>
+ <style>
+:root {
+  --bg: #070b0f;
+  --bg2: #0d141b;
+  --card: rgba(16, 26, 22, 0.78);
+  --card-solid: #111c19;
+  --card2: rgba(24, 40, 34, 0.72);
+  --border: rgba(34, 197, 94, 0.22);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #22c55e;
+  --accent2: #f59e0b;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg2: #ffffff;
+  --card: rgba(255, 255, 255, 0.9);
+  --card-solid: #ffffff;
+  --card2: #f8fafc;
+  --border: rgba(15, 23, 42, 0.12);
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0284c7;
+  --accent2: #4f46e5;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 40%),
+              radial-gradient(circle at bottom left, rgba(129, 140, 248, 0.08), transparent 40%),
+              var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-inline-end: 1px solid var(--border);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: grid; place-items: center; font-size: 20px;
+}
+.brand h1 { font-size: 15px; margin: 0; }
+.brand small { color: var(--muted); font-size: 11px; }
+
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; text-align: start;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent; color: var(--muted);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.nav-btn:hover { background: var(--card2); color: var(--text); }
+.nav-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.14));
+  color: var(--text);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.nav-badge {
+  margin-inline-start: auto;
+  background: var(--amber); color: #451a03;
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+}
+
+.sidebar-footer {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;
+}
+
+/* Main Content */
+.main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  background: var(--card2); border: 1px solid var(--border);
+}
+.pill.live { border-color: rgba(34, 197, 94, 0.45); color: var(--green); }
+.pill.leader { border-color: rgba(245, 158, 11, 0.5); color: var(--amber); }
+
+.content { padding: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* Cards & Buttons */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); }
+.kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+.kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+button.btn {
+  cursor: pointer; border: 0; border-radius: 9px; padding: 8px 13px;
+  font-size: 12px; font-weight: 700; background: var(--accent); color: #082f49;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+button.btn:hover { opacity: 0.92; }
+button.btn:active { transform: scale(0.98); }
+button.btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+button.btn.ok { background: var(--green); color: #052e16; }
+button.btn.danger { background: var(--red); color: #fff; }
+button.btn.amber { background: var(--amber); color: #451a03; }
+
+input, select, textarea {
+  width: 100%; padding: 9px 11px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.muted { color: var(--muted); font-size: 12px; }
+
+/* 3D Military Base Stage — Full-Scale Tactical Viewport */
+.army3d-stage {
+  position: relative;
+  width: 100%;
+  height: 68vh;
+  min-height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  background: radial-gradient(circle at 50% 20%, #102a22, #05080d 78%);
+  box-shadow: 0 0 40px rgba(34, 197, 94, 0.14);
+}
+.army3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.soldier-label {
+  position: absolute; top: 0; left: 0; pointer-events: auto; cursor: pointer;
+  text-align: center; user-select: none;
+}
+.soldier-label .s-name {
+  background: rgba(7, 11, 15, 0.82); border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #e2e8f0; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  white-space: nowrap;
+}
+.salute-bubble {
+  opacity: 0; transform: translateY(6px) scale(0.9); transition: all 0.2s ease;
+  background: linear-gradient(135deg, #f59e0b, #eab308); color: #1c1917;
+  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+  margin-bottom: 4px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+  white-space: nowrap;
+}
+.salute-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+.commander-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: 12px; margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(34, 197, 94, 0.10));
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.commander-avatar {
+  width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--amber); background: var(--bg2);
+  display: grid; place-items: center; font-size: 26px; overflow: hidden;
+}
+
+/* 2D Office Floor */
+.office-floor {
+  position: relative;
+  background: linear-gradient(180deg, rgba(22, 33, 58, 0.85), rgba(11, 18, 32, 0.9) 65%, rgba(19, 42, 30, 0.7));
+  border: 1px solid var(--border); border-radius: 14px; padding: 18px; overflow: hidden;
+}
+.office-floor::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 42px 42px; pointer-events: none;
+}
+.office-floor > * { position: relative; }
+.leader-office {
+  max-width: 400px; margin: 0 auto 14px; text-align: center;
+  background: rgba(245, 158, 11, 0.14); border: 2px solid var(--amber);
+  border-radius: 14px; padding: 14px; box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+}
+.pod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+.pod {
+  cursor: pointer; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; text-align: center; transition: 0.15s;
+}
+.pod:hover, .pod.selected { transform: translateY(-2px); border-color: var(--accent); }
+.light { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
+.light.working { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.light.idle { background: #64748b; }
+
+/* Agents & Kanban & Memory */
+.agent-card {
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  background: var(--card2); margin-bottom: 10px;
+}
+.agent-card.leader { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.k-col { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 160px; }
+.k-col h3 { font-size: 12px; color: var(--muted); margin: 0 0 10px; text-transform: uppercase; }
+.k-task { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+
+.mem-item {
+  background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+}
+.chip {
+  display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  background: rgba(56, 189, 248, 0.15); color: var(--accent);
+}
+.chip.global { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+.chip.agent { background: rgba(129, 140, 248, 0.18); color: var(--accent2); }
+
+.chat-box { min-height: 120px; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.msg { padding: 10px 12px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; }
+.msg.user { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.25); }
+.msg.assistant { background: var(--card2); border: 1px solid var(--border); }
+.msg.system { background: rgba(245, 158, 11, 0.1); font-size: 12px; color: var(--muted); }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+  display: none; place-items: center; z-index: 50; padding: 16px;
+}
+.modal-backdrop.open { display: grid; }
+.modal {
+  background: var(--card-solid); border: 1px solid var(--border); border-radius: 16px;
+  max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 12px; }
+
+@media (max-width: 860px) {
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .brand, .sidebar-footer { display: none; }
+  .nav-btn { width: auto; white-space: nowrap; }
+  .kanban { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+}
+
+/* ---- قاعدة سند ونور: live bar, desk task line, static notice ---- */
+.live-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 12px;
+  background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.35);
+  font-size: 13px;
+}
+.live-bar .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18); animation: livePulse 2s infinite;
+}
+@keyframes livePulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.soldier-label .s-task {
+  margin-top: 3px; font-size: 10px; color: #94a3b8; font-weight: 600;
+  background: rgba(7, 11, 15, 0.72); border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 1px 6px; border-radius: 99px; white-space: nowrap; max-width: 190px;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.soldier-label.is-empty .s-name { border-color: rgba(148, 163, 184, 0.4); color: #94a3b8; }
+.static-banner {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 13px;
+  background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+</style>
+ <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+ <aside class="sidebar">
+ <div class="brand">
+ <div class="brand-icon"></div>
+ <div>
+ <h1 data-i18n="brandTitle">قاعدة سند ونور</h1>
+ <small data-i18n="brandSub">المكتب لايف • قاعدة بيانات واحدة</small>
+ </div>
+ </div>
+ <button class="nav-btn active" data-view="overview"> <span data-i18n="navOverview">المكتب لايف</span></button>
+ <button class="nav-btn" data-view="agents"> <span data-i18n="navAgents">الوكلاء والرتب</span></button>
+ <button class="nav-btn" data-view="employees"> <span data-i18n="navEmployees">الموظفين</span></button>
+ <button class="nav-btn" data-view="tghub"> <span data-i18n="navTgHub">تليجرام بوت هاب</span></button>
+ <button class="nav-btn" data-view="connections"> <span data-i18n="navConnections">تسجيل دخول الأدوات</span></button>
+ <button class="nav-btn" data-view="memory"> <span data-i18n="navMemory">خزنة الاستخبارات</span></button>
+ <button class="nav-btn" data-view="skills"> <span data-i18n="navSkills">المهارات (Skills)</span></button>
+ <button class="nav-btn" data-view="kanban"> <span data-i18n="navKanban">لوحة العمليات</span></button>
+ <button class="nav-btn" data-view="approvals"> <span data-i18n="navApprovals">تصاريح القيادة</span> <span id="navPendingBadge" class="nav-badge" style="display:none">0</span></button>
+ <button class="nav-btn" data-view="logs"> <span data-i18n="navLogs">السجلات واللوجستيات</span></button>
+
+ <div class="sidebar-footer">
+ <div> <b>office.db</b> (SQLite WAL + FTS5)</div>
+ <div id="dbSizeLabel">—</div>
+ </div>
+ </aside>
+
+ <div class="main-wrap">
+ <header class="topbar">
+ <div class="topbar-left">
+ <span class="pill live">● LIVE</span>
+ <span class="pill leader" id="topLeader"> —</span>
+ <span class="pill" id="topDbStats"> —</span>
+ </div>
+ <div class="topbar-right">
+ <button class="btn ghost" onclick="toggleTheme()"> <span data-i18n="theme">المظهر</span></button>
+ <button class="btn ghost" onclick="toggleLang()"> English / عربي</button>
+ <button class="btn" onclick="loadAll()">↻ <span data-i18n="refresh">تحديث</span></button>
+ </div>
+ </header>
+
+ <main class="content">
+ <!-- 1. OVERVIEW -->
+ <section class="view active" id="view-overview">
+ <div class="static-banner" id="staticBanner" style="display:none">
+ <b>دي نسخة ثابتة من المكتب.</b> البيانات اللي تحت آخر لقطة حقيقية من شغلنا، الساعة
+ <span id="staticBannerTime">—</span>. مفيش سيرفر ورا الصفحة دي، فالأزرار اللي بتحتاج سيرفر
+ (تشغيل تاسك، إرسال، حفظ) مش شغالة. حالة كل وكيل زي ما هي في اللقطة بالظبط.
+ </div>
+ <div class="commander-bar">
+ <div class="commander-avatar" id="commanderAvatarBox">ك</div>
+ <div style="flex:1">
+ <div style="font-weight:800;font-size:15px" id="commanderName">كريم</div>
+ <div class="muted" id="commanderTitle">صاحب الشغل — هو اللي بيقرر</div>
+ </div>
+ <input type="file" id="commanderPhotoInput" accept="image/*" style="display:none" onchange="uploadCommanderPhoto(this)">
+ <button class="btn ghost" onclick="document.getElementById('commanderPhotoInput').click()"> <span data-i18n="uploadPhoto">صورتك</span></button>
+ <button class="btn amber" onclick="Army3D.triggerSalute(null, 'أمرك يا فندم! ')"> <span data-i18n="saluteAll">تحية للجميع</span></button>
+ </div>
+
+ <div class="kpi-grid" id="kpiGrid"></div>
+
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="office2d">المكتب لايف — سند ونور على المكاتب</span></span>
+ <span class="row">
+ <span class="muted" id="officeSubtitle"></span>
+ <button class="btn ghost" onclick="addHallPrompt()">＋ قاعة جديدة</button>
+ </span>
+ </h2>
+ <div class="live-bar">
+ <span class="dot"></span>
+ <span id="liveCounter">لايف · ٠ شغالين دلوقتي</span>
+ <span class="muted" id="liveAge"></span>
+ </div>
+ <div class="row" id="hallTabs" style="margin-bottom:12px"></div>
+ <div class="army3d-stage" id="army3dStage">
+ <div class="army3d-labels" id="army3dLabels"></div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2> <span data-i18n="chatTitle">اتكلم مع سند</span></h2>
+ <div id="chatLog" class="chat-box"></div>
+ <div class="row" style="margin-top:10px">
+ <input id="chatInput" style="flex:1" placeholder="اكتب طلبك لسند…" onkeydown="if(event.key==='Enter')sendChat()">
+ <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+ <input type="checkbox" id="verifyToggle" style="width:auto">
+ <span data-i18n="verifyLabel">تحقق متقاطع</span>
+ </label>
+ <button class="btn" onclick="sendChat()" data-i18n="send">إرسال</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- 2. AGENTS & ORG -->
+ <section class="view" id="view-agents">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="agentsTitle">إدارة الوكلاء</span></span>
+ <button class="btn" onclick="openAgentModal()">＋ <span data-i18n="addAgent">إضافة وكيل</span></button>
+ </h2>
+ <div id="agentsList"></div>
+ </div>
+ </section>
+
+ <!-- 2.2 UNIFIED EMPLOYEES -->
+ <section class="view" id="view-employees">
+ <div class="card">
+ <h2> الموظفين — كل موظف بالبوت والتاسك بتاعته</h2>
+ <div id="employeesList"></div>
+ <h3 style="margin:14px 0 8px"> بوتات غير مربوطة بموظف</h3>
+ <div id="unlinkedBotsList"></div>
+ </div>
+ </section>
+
+ <!-- 2.5 TELEGRAM ACCOUNTS & BOTS HUB -->
+ <section class="view" id="view-tghub">
+ <div class="grid-2">
+ <div class="card">
+ <h2> حسابات تليجرام المربوطة (Telegram Accounts)</h2>
+ <div class="row" style="margin-bottom:10px">
+ <input id="tg-acc-label" style="flex:1" placeholder="اسم الحساب (مثلاً: حساب العمليات)">
+ <input id="tg-acc-phone" style="flex:1" placeholder="+2010...">
+ <button class="btn" onclick="addTgAccount()">＋ إضافة</button>
+ </div>
+ <div id="tgAccountsList"></div>
+ </div>
+ <div class="card">
+ <h2> بوتات الجروب الموحد (Telegram Bots Hub)</h2>
+ <div class="row" style="margin-bottom:8px">
+ <input id="tg-bot-name" style="flex:1" placeholder="اسم البوت">
+ <input id="tg-bot-token" type="password" style="flex:1" placeholder="123456:ABC... (من @BotFather)">
+ </div>
+ <div class="row" style="margin-bottom:10px">
+ <select id="tg-bot-agent" style="flex:1"></select>
+ <input id="tg-bot-group" style="flex:1" placeholder="Group Chat ID (اختياري)">
+ <button class="btn ok" onclick="addTgBot()">＋ ربط بوت</button>
+ </div>
+ <div id="tgBotsList"></div>
+ <h3 style="margin:14px 0 8px"> بوتات متغيرات البيئة (BOT_TOKENS)</h3>
+ <div class="muted" style="margin-bottom:8px">من ريندر مباشرة — للعرض فقط، بتتضاف/تتعدل من Environment Variables.</div>
+ <div id="tgEnvBotsList"></div>
+ </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+ <h2> سجل الجروب (Group Feed) — قاعدة سند ونور </h2>
+ <div id="groupFeedList" class="chat-box" style="max-height:360px"></div>
+ <div class="row" style="margin-top:10px">
+ <select id="gf-agent" style="width:200px"></select>
+ <input id="gf-text" style="flex:1" placeholder="اكتب رسالة للجروب…" onkeydown="if(event.key==='Enter')sendGroupMessage()">
+ <button class="btn" onclick="sendGroupMessage()"> إرسال للجروب</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- 2.6 DIRECT TOOL LOGIN & CONNECTIONS CENTER -->
+ <section class="view" id="view-connections">
+ <div class="card">
+ <h2> تسجيل الدخول المباشر وربط الأدوات (Direct Tool Login & APIs)</h2>
+ <div class="row" style="margin-bottom:12px">
+ <select id="conn-tool" style="width:180px">
+ <option value="openai">OpenAI API</option>
+ <option value="anthropic">Anthropic Claude</option>
+ <option value="gemini">Google Gemini</option>
+ <option value="deepseek">DeepSeek</option>
+ <option value="groq">Groq</option>
+ <option value="openrouter">OpenRouter</option>
+ <option value="ollama">Ollama (Local)</option>
+ <option value="telegram_bot">Telegram Bot</option>
+ <option value="github">GitHub Token</option>
+ <option value="custom">Custom API</option>
+ </select>
+ <input id="conn-name" style="flex:1" placeholder="اسم الربط (مثلاً: مفتاح Gemini الأساسي)">
+ <input id="conn-secret" type="password" style="flex:1" placeholder="API Key / Token">
+ <input id="conn-url" style="flex:1" placeholder="Base URL (اختياري)">
+ <button class="btn ok" onclick="addConnection()"> ربط</button>
+ </div>
+ <div id="connectionsList"></div>
+ </div>
+ </section>
+
+ <!-- 3. UNIFIED MEMORY VAULT -->
+ <section class="view" id="view-memory">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="memoryTitle">خزنة الميموري الموحد (FTS5)</span></span>
+ <button class="btn ghost" onclick="exportSingleDb()">⬇ <span data-i18n="exportDb">تصدير قاعدة البيانات JSON</span></button>
+ </h2>
+ <div class="row" style="margin-bottom:12px">
+ <input id="memSearch" style="flex:1" placeholder="ابحث في كل ذكريات المكتب… / Search unified memory…" oninput="loadMemory()">
+ <select id="memScopeFilter" style="width:160px" onchange="loadMemory()">
+ <option value="">All Scopes</option>
+ <option value="global">Global (Shared)</option>
+ <option value="agent">Per-Agent</option>
+ </select>
+ </div>
+ <div class="card" style="background:var(--bg2);margin-bottom:14px">
+ <div class="row">
+ <input id="m-content" style="flex:2" placeholder="أضف معلومة أو قرار للميموري الموحد… / Add unified memory fact…">
+ <input id="m-tags" style="flex:1" placeholder="tags (e.g. client,rule)">
+ <select id="m-scope" style="width:130px">
+ <option value="global">Global</option>
+ <option value="agent">Agent</option>
+ </select>
+ <button class="btn ok" onclick="addMemoryItem()">＋ <span data-i18n="save">حفظ</span></button>
+ </div>
+ </div>
+ <div id="memoryList"></div>
+ </div>
+ </section>
+
+ <!-- 3.5 SKILLS VAULT (BRAIN 3) -->
+ <section class="view" id="view-skills">
+ <div class="card">
+ <h2> عقل المهارات والـ Skills (Turso Brain #3)</h2>
+ <div class="row" style="margin-bottom:8px">
+ <input id="sk-name" style="flex:1" placeholder="اسم المهارة (مثلاً: Sales Pitch)">
+ <input id="sk-triggers" style="flex:1" placeholder="كلمات التشغيل بفاصلة (مبيعات,عرض,سعر)">
+ <input id="sk-cat" style="width:140px" placeholder="category (sales)">
+ </div>
+ <div class="row" style="margin-bottom:12px">
+ <textarea id="sk-inst" rows="2" style="flex:1" placeholder="خطوات التنفيذ (SOP / SKILL.md instructions)..."></textarea>
+ <button class="btn ok" onclick="addSkillItem()">＋ إضافة مهارة</button>
+ </div>
+ <div id="skillsList"></div>
+ </div>
+ </section>
+
+ <!-- 4. ATTENTION BOARD (KANBAN) -->
+ <section class="view" id="view-kanban">
+ <div class="card">
+ <h2> <span data-i18n="kanbanTitle">لوحة المهام (Attention Board)</span></h2>
+ <div class="row" style="margin-bottom:14px">
+ <input id="t-title" style="flex:2" placeholder="مهمة جديدة… / New task…">
+ <select id="t-assignee" style="width:180px"></select>
+ <button class="btn" onclick="addTask()">＋ <span data-i18n="add">إضافة</span></button>
+ </div>
+ <div class="kanban" id="kanbanBoard"></div>
+ </div>
+ </section>
+
+ <!-- 5. APPROVALS QUEUE -->
+ <section class="view" id="view-approvals">
+ <div class="card">
+ <h2> <span data-i18n="approvalsTitle">طابور الموافقات (تليجرام + الداشبورد)</span></h2>
+ <div class="row" style="margin-bottom:14px">
+ <input id="a-title" style="flex:1" placeholder="طلب موافقة جديد (فلوس / حذف / إرسال)…">
+ <button class="btn amber" onclick="addApproval()">＋ <span data-i18n="add">إضافة</span></button>
+ </div>
+ <div id="approvalsList"></div>
+ </div>
+ </section>
+
+ <!-- 6. LOGS & USAGE -->
+ <section class="view" id="view-logs">
+ <div class="grid-2">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="logsTitle">السجلات الحية</span></span>
+ <select id="logChannel" style="width:140px" onchange="loadLogs()">
+ <option value="all">All Channels</option>
+ <option value="dashboard">Dashboard</option>
+ <option value="telegram">Telegram</option>
+ </select>
+ </h2>
+ <div id="logsList" class="chat-box" style="max-height:460px"></div>
+ </div>
+ <div class="card">
+ <h2> <span data-i18n="usageTitle">الاستهلاك والتكلفة</span></h2>
+ <table>
+ <thead>
+ <tr><th>Agent</th><th>Provider / Model</th><th>Calls</th><th>Tokens</th><th>Est. USD</th></tr>
+ </thead>
+ <tbody id="usageTable"></tbody>
+ </table>
+ </div>
+ </div>
+ </section>
+ </main>
+ </div>
+</div>
+
+<!-- Add / Edit Agent Modal -->
+<div class="modal-backdrop" id="agentModal">
+ <div class="modal">
+ <h2 id="modalTitle"> إضافة وكيل</h2>
+ <input type="hidden" id="a-id">
+ <label>Name / الاسم</label><input id="f-name" placeholder="e.g. Support">
+ <div class="row">
+ <div style="flex:1"><label>الرتبة</label>
+ <select id="f-rank">
+ <option value="General">General — لواء</option>
+ <option value="Colonel">Colonel — عقيد</option>
+ <option value="Major">Major — رائد</option>
+ <option value="Captain" selected>Captain — نقيب</option>
+ <option value="Lieutenant">Lieutenant — ملازم</option>
+ <option value="Sergeant">Sergeant — رقيب</option>
+ </select>
+ </div>
+ <div style="flex:1"><label>Role / الوظيفة</label><input id="f-role" placeholder="e.g. Intel / Operations"></div>
+ </div>
+ <label>Command Hall / قاعة التحكم</label><select id="f-hall"></select>
+ <label> Telegram Bot Token (الأساسي — من @BotFather)</label><input id="f-tg" type="password" placeholder="123456:ABC...">
+ <label>تعليمات الوكيل</label><textarea id="f-prompt" rows="2"></textarea>
+ <details style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg2)">
+ <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)"> مزود API خارجي (اختياري / Optional)</summary>
+ <div class="row">
+ <div style="flex:1"><label>Provider / المزود</label><select id="f-provider"></select></div>
+ <div style="flex:1"><label>Model / الموديل</label><input id="f-model" placeholder="اختياري"></div>
+ </div>
+ <div class="row">
+ <div style="flex:1"><label>Fallback Provider (Quota Relay)</label><select id="f-fb-provider"></select></div>
+ <div style="flex:1"><label>Fallback Model</label><input id="f-fb-model" placeholder="optional"></div>
+ </div>
+ <label>Custom Base URL (optional)</label><input id="f-baseurl" placeholder="https://openrouter.ai/api/v1">
+ <label>API Key (optional)</label><input id="f-key" type="password" placeholder="sk-...">
+ </details>
+ <div class="row" style="margin-top:14px;justify-content:flex-end">
+ <button class="btn ghost" onclick="closeAgentModal()">إلغاء / Cancel</button>
+ <button class="btn" onclick="saveAgent()">حفظ / Save</button>
+ </div>
+ </div>
+</div>
+
+<script>
+// Served by this same app. Empty base = talk to whatever host serves the page.
+window.API_BASE = localStorage.getItem('sn_api_base') || '';
+
+</script>
+<script>
+window.STATIC_DATA = {"/api/agents": [{"id": 1, "name": "سند", "role": "قائد الأركان — يقرأ الطلب، يوزّع الشغل، يتابع، ويسلّم النتيجة", "provider": "instinct", "model": "", "api_key": "", "system_prompt": "You are Sand, Kareem's lead agent. Read the request, decide what actually needs doing, split it, follow it through, and hand back a finished result. Never claim work is done before it is.", "personality": "هادئ، منظّم، بيقول الحقيقة حتى لو مش حلوة.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "قائد الأركان", "hall_id": 1, "is_leader": true, "status": "working", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "بناء قاعدة سند ونور 3D", "wiring": {"state": "internal", "label": "إحنا — الشغل بيتنفذ هنا", "free": true}}, {"id": 2, "name": "نور", "role": "قائدة المحتوى — الصور والتصميم والمراجعة قبل التسليم", "provider": "muse", "model": "", "api_key": "", "system_prompt": "You are Noor. You make the visuals, the designs and the review pass, and you say plainly when something is not ready to ship.", "personality": "دقيقة، عندها ذوق، ومش بتوافق على أي حاجة.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "قائدة المحتوى", "hall_id": 2, "is_leader": false, "status": "working", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "تدقيق أدوات جيت هاب المجانية", "wiring": {"state": "internal", "label": "إحنا — الشغل بيتنفذ هنا", "free": true}}, {"id": 3, "name": "ChatGPT", "role": "كتابة وصياغة — متصل على قناة مجانية بدون مفتاح", "provider": "pollinations", "model": "openai-fast", "api_key": "", "system_prompt": "You are ChatGPT at the base. Answer briefly and usefully in the language you are asked in.", "personality": "واضح ومباشر.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "رقيب أول", "hall_id": 3, "is_leader": false, "status": "idle", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "", "wiring": {"state": "free", "label": "متصل — قناة مجانية بدون مفتاح", "free": true}}, {"id": 4, "name": "Gemini", "role": "بحث وتحليل — محتاج مفتاح مجاني من Google AI Studio", "provider": "gemini", "model": "", "api_key": "", "system_prompt": "You are Gemini at the base. Research carefully and cite what you rely on.", "personality": "منظّم في البحث.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "رقيب", "hall_id": 3, "is_leader": false, "status": "idle", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "", "wiring": {"state": "needs_key", "label": "محتاج مفتاح مجاني (مجاني، بس بحساب)", "free": false}}, {"id": 5, "name": "OpenRouter", "role": "بوابة موديلات كتير — محتاج مفتاح مجاني", "provider": "openrouter", "model": "", "api_key": "", "system_prompt": "You are the OpenRouter desk: route work to the best model and say which one answered.", "personality": "مرن.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "رقيب", "hall_id": 3, "is_leader": false, "status": "idle", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "", "wiring": {"state": "needs_key", "label": "محتاج مفتاح مجاني (مجاني، بس بحساب)", "free": false}}, {"id": 6, "name": "Mistral", "role": "صياغة سريعة — محتاج مفتاح مجاني", "provider": "mistral", "model": "mistral-small-latest", "api_key": "", "system_prompt": "You are Mistral at the base. Write short, clean drafts.", "personality": "سريع ومختصر.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "رقيب", "hall_id": 3, "is_leader": false, "status": "idle", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "", "wiring": {"state": "needs_key", "label": "محتاج مفتاح مجاني (مجاني، بس بحساب)", "free": false}}, {"id": 7, "name": "SambaNova", "role": "استدلال سريع — محتاج مفتاح مجاني", "provider": "sambanova", "model": "Meta-Llama-3.3-70B-Instruct", "api_key": "", "system_prompt": "You are SambaNova at the base. Reason carefully and answer in short form.", "personality": "هادئ ودقيق.", "telegram_bot_token": "", "telegram_username": "", "fallback_provider": "", "fallback_model": "", "custom_base_url": "", "rank": "رقيب", "hall_id": 3, "is_leader": false, "status": "idle", "created_at": "2026-12-09 21:32:13", "api_key_set": false, "telegram_bot_token_set": false, "current_task": "", "wiring": {"state": "needs_key", "label": "محتاج مفتاح مجاني (مجاني، بس بحساب)", "free": false}}], "/api/halls": [{"id": 1, "name": "HQ Command", "name_ar": "قاعة القيادة", "icon": "", "accent_color": "#f59e0b", "description": "سند — إدارة الشغل والتوزيع", "created_at": "2026-12-09 21:32:13", "soldier_count": 1}, {"id": 2, "name": "Visuals & Review", "name_ar": "قاعة الصور والمراجعة", "icon": "", "accent_color": "#06b6d4", "description": "نور — التصميم والمراجعة", "created_at": "2026-12-09 21:32:13", "soldier_count": 1}, {"id": 3, "name": "Model Wing", "name_ar": "قاعة الموديلات", "icon": "", "accent_color": "#22c55e", "description": "ChatGPT · Gemini · OpenRouter · Mistral · SambaNova", "created_at": "2026-12-09 21:32:13", "soldier_count": 5}, {"id": 4, "name": "Build & Ops", "name_ar": "قاعة البناء والنشر", "icon": "", "accent_color": "#a855f7", "description": "البناء والنشر والتشغيل", "created_at": "2026-12-09 21:32:13", "soldier_count": 0}], "/api/commander": {"id": 1, "name": "كريم", "title": "صاحب الشغل — هو اللي بيقرر", "avatar_url": "", "updated_at": "2026-12-09 21:32:13"}, "/api/db/stats": {"agents": 7, "tasks": 6, "memories": 2, "logs": 3, "approvals": 1, "pending_approvals": 1, "usage_calls": 1, "total_tokens": 110, "total_cost_usd": 0.0, "db_path": "/tmp/sn/office.db", "db_size_bytes": 122880}, "/api/tasks": [{"id": 6, "title": "اكتب 3 أسطر بالعربي عن قاعدة الوكلاء دي", "description": "رد قصير ومباشر.", "status": "done", "assignee_agent_id": 3, "result": "قاعدة الوكلاء تضبط طريقة تفاعل الوكلاء وتوزّع المهام بينهم.  \nتساعد على تنظيم سير العمل وتحديد المسؤوليات بوضوح.  \nويعتمد تطبيقها على التعليمات والإعدادات المحددة للنظام.", "created_at": "2026-12-09 21:32:56", "assignee_name": "ChatGPT"}, {"id": 5, "title": "صور المتجر الجديدة", "description": "صور المنتجات والكابشن قبل النشر", "status": "waiting", "assignee_agent_id": 2, "result": "", "created_at": "2026-12-09 21:32:13", "assignee_name": "نور"}, {"id": 4, "title": "المكتب الافتراضي — النسخة الأولى", "description": "مكتب أيزومتريك بيتحرك مع الشغل الحقيقي مش بأنيميشن", "status": "waiting", "assignee_agent_id": 1, "result": "", "created_at": "2026-12-09 21:32:13", "assignee_name": "سند"}, {"id": 3, "title": "حلقة ليه؟ الجديدة", "description": "بورد 1080x1920 وتركيب الصوت للتصدير", "status": "waiting", "assignee_agent_id": 2, "result": "", "created_at": "2026-12-09 21:32:13", "assignee_name": "نور"}, {"id": 2, "title": "تدقيق أدوات جيت هاب المجانية", "description": "نور تفتح جيت هاب وتضيف الأدوات المجانية المفيدة للكود الحالي", "status": "working", "assignee_agent_id": 2, "result": "", "created_at": "2026-12-09 21:32:13", "assignee_name": "نور"}, {"id": 1, "title": "بناء قاعدة سند ونور 3D", "description": "تجميع القاعدة من مستودع ai-army-3d-base، هويتنا، سند ونور على المكاتب، والنشر", "status": "working", "assignee_agent_id": 1, "result": "", "created_at": "2026-12-09 21:32:13", "assignee_name": "سند"}], "/api/logs": [{"id": 1, "agent_id": null, "session_id": null, "channel": "dashboard", "role": "system", "content": "القاعدة اتبنت من مستودع ai-army-3d-base (رخصة MIT). سبع مكاتب: سند، نور، ChatGPT، Gemini، OpenRouter، Mistral، SambaNova. ChatGPT بس بيشتغل من غير مفتاح (قناة مجانية)، والباقي محتاج مفتاح مجاني.", "created_at": "2026-12-09 21:32:13", "agent_name": null}, {"id": 2, "agent_id": 3, "session_id": null, "channel": "dashboard", "role": "user", "content": "تاسك جديد لـ ChatGPT: اكتب 3 أسطر بالعربي عن قاعدة الوكلاء دي", "created_at": "2026-12-09 21:32:56", "agent_name": "ChatGPT"}, {"id": 3, "agent_id": 3, "session_id": null, "channel": "dashboard", "role": "assistant", "content": "قاعدة الوكلاء تضبط طريقة تفاعل الوكلاء وتوزّع المهام بينهم.  \nتساعد على تنظيم سير العمل وتحديد المسؤوليات بوضوح.  \nويعتمد تطبيقها على التعليمات والإعدادات المحددة للنظام.", "created_at": "2026-12-09 21:33:02", "agent_name": "ChatGPT"}], "/api/approvals": [{"id": 1, "title": "حساب مجاني على Hugging Face", "description": "عشان القاعدة تشتغل لايف على سيرفر مجاني (من غير كارت). سند بيعمل كل حاجة، محتاج بس الحساب.", "agent_id": 1, "status": "pending", "created_at": "2026-12-09 21:32:13", "agent_name": "سند"}], "/api/memory": [{"id": 2, "scope": "global", "agent_id": null, "category": "team", "content": "سند: يقرأ الطلب ويوزّع ويتابع ويسلّم. نور: الصور والتصميم والمراجعة. كريم: بيقرر وبيوافق وبيتكلم مع الناس. مكاتب الموديلات: ChatGPT شغال بدون مفتاح على قناة مجانية، والباقي محتاج مفتاح مجاني.", "tags": "team,wiring", "importance": 3, "created_at": "2026-12-09 21:32:13", "updated_at": "2026-12-09 21:32:13", "agent_name": null}, {"id": 1, "scope": "global", "agent_id": null, "category": "office", "content": "قاعدة سند ونور: قاعدة بيانات واحدة وميموري مشترك. كل مكتب بيقرأ التاسك المفتوحة الحقيقية بتاعته، ومفيش حركة تمثيل: المكتب اللي مش عليه شغل بيبان فاضي.", "tags": "architecture,office", "importance": 3, "created_at": "2026-12-09 21:32:13", "updated_at": "2026-12-09 21:32:13", "agent_name": null}], "/api/skills": [{"id": 1, "name": "Sales & Client Pitch", "category": "sales", "triggers": "مبيعات,عرض,عميل,سعر,sales,pitch,client", "instructions": "1) حدد احتياج العميل بدقة\n2) اعرض القيمة والحل المختصر\n3) اختم بدعوة واضحة للخطوة الجاية.", "enabled": true, "usage_count": 0, "created_at": "2026-12-09 21:32:20"}, {"id": 2, "name": "Content & Social Copy", "category": "marketing", "triggers": "بوست,محتوى,تسويق,إعلان,post,content,copy", "instructions": "1) اكتب Hook قوي في أول سطر\n2) قدّم 3 نقاط عملية مختصرة\n3) أضف Call-To-Action مباشر.", "enabled": true, "usage_count": 0, "created_at": "2026-12-09 21:32:20"}, {"id": 3, "name": "Research & Competitor Intel", "category": "intel", "triggers": "بحث,منافس,تقرير,تحليل,research,intel,report", "instructions": "1) اجمع الحقائق والأرقام الأساسية\n2) قارن نقاط القوة والضعف\n3) قدّم توصية تنفيذية في 3 سطور.", "enabled": true, "usage_count": 0, "created_at": "2026-12-09 21:32:20"}, {"id": 4, "name": "Ops & Task Breakdown", "category": "ops", "triggers": "خطة,مهام,تقسيم,تنفيذ,plan,tasks,workflow", "instructions": "1) قسّم الهدف لمهام صغيرة مستقلة\n2) وزّع كل مهمة على الجندي المختص\n3) حدد معيار التحقق لكل خطوة.", "enabled": true, "usage_count": 0, "created_at": "2026-12-09 21:32:20"}], "/api/usage": [{"agent": "ChatGPT", "provider": "pollinations", "model": "gpt-6-luna-classic", "tokens": 110, "cost_usd": 0.0, "calls": 1}], "/api/providers": [{"id": "telegram", "name": "Telegram Bot AI (الأساسي)", "kind": "telegram", "default_model": ""}, {"id": "openai", "name": "OpenAI (اختياري)", "kind": "openai-compatible", "default_model": "gpt-4o-mini"}, {"id": "anthropic", "name": "Anthropic Claude", "kind": "anthropic", "default_model": "claude-sonnet-4-5"}, {"id": "gemini", "name": "Google Gemini", "kind": "gemini", "default_model": "gemini-4-hydrogen"}, {"id": "deepseek", "name": "DeepSeek", "kind": "openai-compatible", "default_model": "deepseek-chat"}, {"id": "groq", "name": "Groq", "kind": "openai-compatible", "default_model": "llama-3.3-70b-versatile"}, {"id": "grok", "name": "xAI Grok", "kind": "openai-compatible", "default_model": "grok-2-latest"}, {"id": "ollama", "name": "Ollama (local)", "kind": "openai-compatible", "default_model": "llama3.1"}, {"id": "vllm", "name": "vLLM (local)", "kind": "openai-compatible", "default_model": "meta-llama/Llama-3.1-8B-Instruct"}, {"id": "openrouter", "name": "OpenRouter", "kind": "openai-compatible", "default_model": "openai/gpt-4o-mini"}, {"id": "custom", "name": "Custom OpenAI-compatible endpoint", "kind": "openai-compatible", "default_model": ""}, {"id": "pollinations", "name": "Pollinations (قناة مجانية بدون مفتاح)", "kind": "openai-compatible", "default_model": "openai-fast"}, {"id": "mistral", "name": "Mistral AI", "kind": "openai-compatible", "default_model": "mistral-small-latest"}, {"id": "sambanova", "name": "SambaNova Cloud", "kind": "openai-compatible", "default_model": "Meta-Llama-3.3-70B-Instruct"}], "/api/connections": [], "/api/telegram-hub/accounts": [], "/api/telegram-hub/bots": [], "/api/telegram-hub/messages": [], "/api/bots/status": [], "/api/env-check": {"LEADER_TELEGRAM_TOKEN": false, "TELEGRAM_BOT_TOKEN": false, "COMMANDER_TELEGRAM_USER_ID": false, "TELEGRAM_CONTROL_GROUP_ID": false, "TURSO_DATABASE_URL": false, "TURSO_AUTH_TOKEN": false, "BRAIN_TURSO_DATABASE_URL": false, "BRAIN2_TURSO_DATABASE_URL": false, "BRAIN_DATABASE_URL": false, "GROQ_API_KEY": false, "GEMINI_API_KEY": false, "OPENAI_API_KEY": false, "ANTHROPIC_API_KEY": false, "DEEPSEEK_API_KEY": false, "OPENROUTER_API_KEY": false}, "/api/meta": {"synced_at": "2026-12-09T23:33:02.673010+02:00", "synced_at_local": "9 ديسمبر 2026 — 11:33 م"}};
+
+</script>
+<script>
+/* قاعدة سند ونور — LIVING 3D BASE
+ * Forked from AI ARMY 3D (MIT). Every desk here reads real state: an agent with
+ * no open task sits idle, and a desk whose model has no connection is drawn as
+ * an empty seat that says so. Nothing on this floor is a placeholder animation.
+ *
+ * Original header: AI ARMY 3D — CINEMATIC LIVING MILITARY BASE
+ * - 30 Tactical Desks with Live CanvasTexture Task Monitors
+ * - Grand U-Shaped Supreme Commander HQ Desk
+ * - 3D Break Corner / Coffee Lounge (idle soldiers walk over & sip coffee!)
+ * - Strict Military Hierarchy: Specialists salute Leader; Leader NEVER salutes!
+ * - 2 Illuminated Armory Weapon Racks + Rifles + Radar + Camera Presets
+ */
+(function () {
+ let scene, camera, renderer, clock;
+ let radarDish = null;
+ let gridHelper = null;
+ let accentLight = null;
+ let commanderScreenMesh = null;
+ let soldierRigs = new Map();
+ let deskSlots = []; // [{x, z, color, screenMeshes: []}]
+ let breakSlots = []; // [{x, z}] inside the 3D Coffee Break Corner
+ let labelsContainer = null;
+ let emptyLabelSpots = [];
+ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 15.5, camHeight = 18.5;
+ let camTarget = new THREE.Vector3(0, 0.4, -3.2);
+ let desiredCam = null; // { angle, radius, height, target }
+ let autoOrbit = true;
+ let dataPulses = [];
+ let initialized = false;
+
+ const SECTOR_COLORS = [0xf59e0b, 0x06b6d4, 0x22c55e, 0xa855f7];
+ const UNIFORM_COLORS = [0x355e3b, 0x2b4560, 0x425638, 0x3b4958, 0x4f5d3a, 0x2e4053];
+
+ function createMonitorTexture(title, status, hexColor) {
+ const c = document.createElement('canvas');
+ c.width = 256;
+ c.height = 128;
+ const ctx = c.getContext('2d');
+ const col = '#' + (hexColor || 0x22c55e).toString(16).padStart(6, '0');
+ const isWorking = status === 'working';
+ const isEmpty = status === 'empty';
+
+ ctx.fillStyle = isWorking ? '#051310' : '#0b0f17';
+ ctx.fillRect(0, 0, 256, 128);
+ ctx.strokeStyle = isWorking ? col : (isEmpty ? '#334155' : '#334155');
+ ctx.lineWidth = 4;
+ ctx.strokeRect(4, 4, 248, 120);
+
+ ctx.fillStyle = isWorking ? col : '#64748b';
+ ctx.font = 'bold 17px sans-serif';
+ ctx.textAlign = 'right';
+ ctx.fillText(isWorking ? '● شغال' : (isEmpty ? '○ مقعد فاضي' : ' فاضي'), 242, 30);
+
+ ctx.fillStyle = isWorking ? '#f8fafc' : '#94a3b8';
+ ctx.font = 'bold 15px sans-serif';
+ const label = (title || (isWorking ? 'بيشتغل دلوقتي' : 'مفيش تاسك')).slice(0, 26);
+ ctx.fillText(label, 242, 62);
+
+ if (isWorking) {
+ ctx.fillStyle = 'rgba(255,255,255,0.12)';
+ ctx.fillRect(14, 84, 228, 12);
+ ctx.fillStyle = col;
+ ctx.fillRect(14, 84, 165, 12);
+ ctx.fillStyle = col;
+ ctx.font = '12px sans-serif';
+ ctx.fillText('> التاسك شغالة دلوقتي', 242, 114);
+ } else {
+ ctx.fillStyle = '#475569';
+ ctx.font = '13px sans-serif';
+ ctx.fillText(isEmpty ? '> مش متوصل بمفتاح' : '> مستني شغل', 242, 102);
+ }
+ ctx.textAlign = 'left';
+ const tex = new THREE.CanvasTexture(c);
+ tex.needsUpdate = true;
+ return tex;
+ }
+
+ function createRifleMesh(accentColor) {
+ const rifle = new THREE.Group();
+ const gunMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+ const glowMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.7 });
+
+ const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.15, 8), gunMat);
+ barrel.rotation.z = Math.PI / 2;
+ rifle.add(barrel);
+ const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.09), gunMat);
+ receiver.position.set(-0.1, -0.02, 0);
+ rifle.add(receiver);
+ const stock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), gunMat);
+ stock.position.set(-0.46, -0.04, 0);
+ rifle.add(stock);
+ const mag = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.07), glowMat);
+ mag.position.set(0.02, -0.16, 0);
+ mag.rotation.z = 0.22;
+ rifle.add(mag);
+ const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 8), glowMat);
+ scope.rotation.z = Math.PI / 2;
+ scope.position.set(-0.06, 0.1, 0);
+ rifle.add(scope);
+ return rifle;
+ }
+
+ function createTacticalDesk(x, z, accentColor) {
+ const desk = new THREE.Group();
+ desk.position.set(x, 0, z);
+
+ const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e2a38, metalness: 0.5, roughness: 0.4 });
+ const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.4 });
+ const glowMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.55, roughness: 0.2 });
+
+ const top = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.1, 0.9), deskMat);
+ top.position.y = 0.88;
+ desk.add(top);
+
+ const trim = new THREE.Mesh(new THREE.BoxGeometry(1.87, 0.05, 0.05), glowMat);
+ trim.position.set(0, 0.88, -0.45);
+ desk.add(trim);
+
+ [-0.82, 0.82].forEach(lx => {
+ const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.86, 0.78), legMat);
+ leg.position.set(lx, 0.43, 0);
+ desk.add(leg);
+ });
+
+ const screenMeshes = [];
+ const defaultTex = createMonitorTexture('مفيش تاسك', 'idle', accentColor);
+ [-0.42, 0.42].forEach((mx, idx) => {
+ const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), legMat);
+ stand.position.set(mx, 1.05, -0.22);
+ desk.add(stand);
+
+ const frame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.46, 0.04), legMat);
+ frame.position.set(mx, 1.32, -0.22);
+ frame.rotation.y = idx === 0 ? 0.14 : -0.14;
+ desk.add(frame);
+
+ const face = new THREE.Mesh(
+ new THREE.PlaneGeometry(0.7, 0.4),
+ new THREE.MeshBasicMaterial({ map: defaultTex })
+ );
+ face.position.set(0, 0, 0.025);
+ frame.add(face);
+ screenMeshes.push(face);
+ });
+
+ const kb = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.2), legMat);
+ kb.position.set(0, 0.95, 0.18);
+ desk.add(kb);
+
+ const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.58), legMat);
+ seat.position.set(0, 0.52, 0.85);
+ desk.add(seat);
+ const back = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.72, 0.08), legMat);
+ back.position.set(0, 0.88, 1.12);
+ desk.add(back);
+ const chairPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.18, 0.5, 8), legMat);
+ chairPost.position.set(0, 0.25, 0.85);
+ desk.add(chairPost);
+
+ const rifle = createRifleMesh(accentColor);
+ rifle.position.set(0.98, 0.85, 0.0);
+ rifle.rotation.z = 1.35;
+ desk.add(rifle);
+
+ scene.add(desk);
+ return screenMeshes;
+ }
+
+ function buildBreakCorner() {
+ // Warm cozy 3D Coffee Break Corner on the right-front wing (x=15.5, z=10.5)
+ const lounge = new THREE.Group();
+ lounge.position.set(8.0, 0, 6.4);
+
+ const floorMat = new THREE.MeshStandardMaterial({ color: 0x2b1f17, roughness: 0.75 });
+ const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.12, 8.5), floorMat);
+ deck.position.y = 0.06;
+ lounge.add(deck);
+
+ // Warm Amber Lounge Light
+ const warmLight = new THREE.PointLight(0xffb74d, 1.4, 16);
+ warmLight.position.set(0, 4.5, 0);
+ lounge.add(warmLight);
+
+ // Coffee Bar Counter + 3D Espresso Machine
+ const barMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.5, metalness: 0.2 });
+ const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.05, 1.0), barMat);
+ counter.position.set(0, 0.55, -3.2);
+ lounge.add(counter);
+
+ const espresso = new THREE.Mesh(
+ new THREE.BoxGeometry(0.9, 0.7, 0.6),
+ new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.8, roughness: 0.2 })
+ );
+ espresso.position.set(-0.6, 1.4, -3.2);
+ lounge.add(espresso);
+
+ const coffeeLed = new THREE.Mesh(
+ new THREE.BoxGeometry(0.25, 0.08, 0.06),
+ new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.9 })
+ );
+ coffeeLed.position.set(-0.6, 1.55, -2.88);
+ lounge.add(coffeeLed);
+
+ // 2 Round Café Tables
+ const tblMat = new THREE.MeshStandardMaterial({ color: 0x4e342e, roughness: 0.55 });
+ [[-1.8, 0.6], [1.8, 0.6]].forEach(([tx, tz]) => {
+ const top = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.08, 20), tblMat);
+ top.position.set(tx, 0.86, tz);
+ lounge.add(top);
+ const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.84, 10), barMat);
+ leg.position.set(tx, 0.42, tz);
+ lounge.add(leg);
+ });
+
+ scene.add(lounge);
+
+ // 10 standing/lounging coffee spots inside Break Corner
+ breakSlots = [
+ { x: 13.7, z: 9.8 }, { x: 15.5, z: 9.2 }, { x: 17.3, z: 9.8 },
+ { x: 13.5, z: 12.2 }, { x: 15.5, z: 12.2 }, { x: 17.5, z: 12.2 },
+ { x: 12.5, z: 11.0 }, { x: 18.2, z: 11.0 }, { x: 14.5, z: 8.4 }, { x: 16.5, z: 8.4 }
+ ];
+ }
+
+ function createArmoryRack(x, z, rotY) {
+ const armory = new THREE.Group();
+ armory.position.set(x, 0, z);
+ armory.rotation.y = rotY;
+ const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+ const back = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.8, 0.25), frameMat);
+ back.position.y = 1.4;
+ armory.add(back);
+ const header = new THREE.Mesh(
+ new THREE.BoxGeometry(5.6, 0.18, 0.35),
+ new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.55 })
+ );
+ header.position.y = 2.85;
+ armory.add(header);
+ for (let i = 0; i < 6; i++) {
+ const r = createRifleMesh(i % 2 === 0 ? 0x22c55e : 0xf59e0b);
+ r.scale.setScalar(1.35);
+ r.position.set(-2.2 + i * 0.88, 1.45, 0.28);
+ r.rotation.z = Math.PI / 2;
+ armory.add(r);
+ }
+ const crateMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.7, metalness: 0.2 });
+ [[-3.6, 0.4, 0.4], [-3.6, 1.2, 0.4], [3.6, 0.4, 0.4]].forEach(([cx, cy, cz]) => {
+ const crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.78, 0.8), crateMat);
+ crate.position.set(cx, cy, cz);
+ armory.add(crate);
+ });
+ scene.add(armory);
+ }
+
+ function buildGrandCommanderHQ() {
+ const hq = new THREE.Group();
+ hq.position.set(0, 0, -10.6);
+ hq.scale.setScalar(0.56);
+ const stageMat = new THREE.MeshStandardMaterial({ color: 0x162030, metalness: 0.55, roughness: 0.35 });
+ const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.45, metalness: 0.75, roughness: 0.2 });
+ const holoMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.55, roughness: 0.15 });
+
+ const tier1 = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.45, 6.2), stageMat);
+ tier1.position.y = 0.22;
+ hq.add(tier1);
+ const tier2 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.45, 5.0), stageMat);
+ tier2.position.y = 0.68;
+ hq.add(tier2);
+ const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 1.0), goldMat);
+ step.position.set(0, 0.12, 3.4);
+ hq.add(step);
+
+ const deskMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6, roughness: 0.3 });
+ const mainDesk = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, 1.2), deskMat);
+ mainDesk.position.set(0, 1.42, 0.8);
+ hq.add(mainDesk);
+ [-2.4, 2.4].forEach(sx => {
+ const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.05, 2.6), deskMat);
+ wing.position.set(sx, 1.42, -0.4);
+ hq.add(wing);
+ });
+ const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.08, 0.08), goldMat);
+ goldStrip.position.set(0, 1.92, 1.42);
+ hq.add(goldStrip);
+
+ [-1.75, 0, 1.75].forEach((sx, i) => {
+ const scr = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.85, 0.06), holoMat);
+ scr.position.set(sx, 2.45, 0.55);
+ scr.rotation.y = i === 0 ? 0.28 : (i === 2 ? -0.28 : 0);
+ hq.add(scr);
+ });
+
+ const throne = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.65, 0.25), deskMat);
+ throne.position.set(0, 1.85, -0.8);
+ hq.add(throne);
+
+ const pFrame = new THREE.Mesh(new THREE.BoxGeometry(3.1, 3.1, 0.16), goldMat);
+ pFrame.position.set(0, 3.9, -2.1);
+ hq.add(pFrame);
+
+ commanderScreenMesh = new THREE.Mesh(
+ new THREE.PlaneGeometry(2.85, 2.85),
+ new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b, emissiveIntensity: 0.5 })
+ );
+ commanderScreenMesh.position.set(0, 3.9, -2.01);
+ hq.add(commanderScreenMesh);
+ scene.add(hq);
+ }
+
+ function buildBaseEnvironment() {
+ const floor = new THREE.Mesh(
+ new THREE.BoxGeometry(28, 0.4, 26),
+ new THREE.MeshStandardMaterial({ color: 0x0e1622, roughness: 0.82, metalness: 0.22 })
+ );
+ floor.position.y = -0.2;
+ scene.add(floor);
+
+ gridHelper = new THREE.GridHelper(26, 26, 0x22c55e, 0x1e293b);
+ gridHelper.position.y = 0.01;
+ scene.add(gridHelper);
+
+ const wallMat = new THREE.MeshStandardMaterial({ color: 0x141e2c, roughness: 0.7, metalness: 0.35 });
+ const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 6.5, 0.6), wallMat);
+ backWall.position.set(0, 3.25, -12.9);
+ scene.add(backWall);
+ [-13.9, 13.9].forEach(wx => {
+ const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.2, 26), wallMat);
+ sideWall.position.set(wx, 2.6, 0);
+ scene.add(sideWall);
+ });
+
+ buildGrandCommanderHQ();
+ buildBreakCorner();
+
+ // Eight workstations: one per agent on the roster, plus a spare seat.
+ deskSlots = [];
+ for (let r = 0; r < 2; r++) {
+ for (let c = 0; c < 4; c++) {
+ const x = (c - 1.5) * 4.4;
+ const z = -6.0 + r * 4.6;
+ const color = SECTOR_COLORS[(r + c) % SECTOR_COLORS.length];
+ const screenMeshes = createTacticalDesk(x, z, color);
+ deskSlots.push({ x, z, color, screenMeshes });
+ }
+ }
+
+ createArmoryRack(-10.9, -3.6, Math.PI / 2);
+ createArmoryRack(10.9, -5.4, -Math.PI / 2);
+
+ const tower = new THREE.Group();
+ tower.position.set(9.4, 0, -10.4);
+ const mast = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.24, 0.4, 5.5, 12),
+ new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 })
+ );
+ mast.position.y = 2.75;
+ tower.add(mast);
+ radarDish = new THREE.Mesh(
+ new THREE.ConeGeometry(1.3, 0.7, 16, 1, true),
+ new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.35, wireframe: true })
+ );
+ radarDish.position.y = 5.7;
+ radarDish.rotation.z = Math.PI / 3;
+ tower.add(radarDish);
+ scene.add(tower);
+
+ for (let i = 0; i < 8; i++) {
+ const orb = new THREE.Mesh(
+ new THREE.SphereGeometry(0.14, 10, 10),
+ new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x22c55e : 0xf59e0b })
+ );
+ scene.add(orb);
+ dataPulses.push({ mesh: orb, slotIdx: (i * 3) % Math.max(1, deskSlots.length), phase: i * 0.9 });
+ }
+ }
+
+ function createSoldierRig(agent, idx) {
+ const group = new THREE.Group();
+ const isLeader = !!agent.is_leader;
+ const baseColor = isLeader ? 0x3b4a2f : UNIFORM_COLORS[idx % UNIFORM_COLORS.length];
+ const accentColor = isLeader ? 0xf59e0b : 0x22c55e;
+
+ const armorMat = new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.45, metalness: 0.35 });
+ const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6, metalness: 0.4 });
+ const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a78b, roughness: 0.65 });
+ const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.45 });
+
+ const ring = new THREE.Mesh(
+ new THREE.RingGeometry(0.58, 0.76, 28),
+ new THREE.MeshBasicMaterial({ color: accentColor, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+ );
+ ring.rotation.x = -Math.PI / 2;
+ ring.position.y = 0.03;
+ group.add(ring);
+
+ const legs = [];
+ [-0.17, 0.17].forEach(x => {
+ const legGrp = new THREE.Group();
+ legGrp.position.set(x, 0.82, 0);
+ const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.24), armorMat);
+ leg.position.y = -0.37;
+ legGrp.add(leg);
+ const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.32), darkMat);
+ boot.position.set(0, -0.74, 0.04);
+ legGrp.add(boot);
+ group.add(legGrp);
+ legs.push(legGrp);
+ });
+
+ const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.34), armorMat);
+ torso.position.y = 1.22;
+ group.add(torso);
+ const vest = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.46, 0.38), darkMat);
+ vest.position.y = 1.26;
+ group.add(vest);
+ const rankBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.4), accentMat);
+ rankBar.position.y = 1.38;
+ group.add(rankBar);
+
+ const headGroup = new THREE.Group();
+ headGroup.position.y = 1.82;
+ headGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), skinMat));
+ const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), armorMat);
+ helmet.position.y = 0.06;
+ headGroup.add(helmet);
+ const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.12), accentMat);
+ visor.position.set(0, 0.04, 0.17);
+ headGroup.add(visor);
+ group.add(headGroup);
+
+ const leftArm = new THREE.Group();
+ leftArm.position.set(-0.42, 1.52, 0);
+ const lMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.68, 0.2), armorMat);
+ lMesh.position.y = -0.3;
+ leftArm.add(lMesh);
+ group.add(leftArm);
+
+ const rightUpper = new THREE.Group();
+ rightUpper.position.set(0.42, 1.52, 0);
+ const rUpperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.2), armorMat);
+ rUpperMesh.position.y = -0.16;
+ rightUpper.add(rUpperMesh);
+ const rightLower = new THREE.Group();
+ rightLower.position.set(0, -0.34, 0);
+ const rLowerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.18), armorMat);
+ rLowerMesh.position.y = -0.15;
+ rightLower.add(rLowerMesh);
+ const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.14), skinMat);
+ rHand.position.y = -0.34;
+ rightLower.add(rHand);
+
+ // 3D Coffee Mug in right hand (shown when soldier is at Break Corner!)
+ const mug = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.08, 0.07, 0.16, 10),
+ new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+ );
+ mug.position.set(0, -0.42, 0.08);
+ mug.visible = false;
+ rightLower.add(mug);
+
+ rightUpper.add(rightLower);
+ group.add(rightUpper);
+
+ const rifle = createRifleMesh(accentColor);
+ rifle.position.set(0, 1.25, -0.24);
+ rifle.rotation.z = 0.65;
+ group.add(rifle);
+
+ return {
+ group, rightUpper, rightLower, leftArm, legs, mug, head: headGroup, ring, accentColor,
+ isLeader, state: agent.status === 'working' ? 'working' : 'break',
+ saluteTimer: 0, targetPos: new THREE.Vector3(), deskIdx: idx % 30, agent
+ };
+ }
+
+ function init() {
+ const container = document.getElementById('army3dStage');
+ if (!container || typeof THREE === 'undefined' || initialized) return;
+ initialized = true;
+
+ labelsContainer = document.getElementById('army3dLabels');
+ const w = container.clientWidth || 960;
+ const h = container.clientHeight || 540;
+
+ scene = new THREE.Scene();
+ scene.background = new THREE.Color(0x070c14);
+ scene.fog = new THREE.FogExp2(0x070c14, 0.011);
+
+ camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 160);
+ renderer = new THREE.WebGLRenderer({ antialias: true });
+ renderer.setSize(w, h);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+ container.insertBefore(renderer.domElement, container.firstChild);
+
+ scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.3));
+ const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+ keyLight.position.set(14, 24, 16);
+ scene.add(keyLight);
+ const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+ rimLight.position.set(-16, 14, -14);
+ scene.add(rimLight);
+ accentLight = new THREE.PointLight(0xf59e0b, 1.5, 28);
+ accentLight.position.set(0, 7, -9.5);
+ scene.add(accentLight);
+
+ buildBaseEnvironment();
+
+ renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; autoOrbit = false; desiredCam = null; prevX = e.clientX; });
+ window.addEventListener('pointerup', () => { isDragging = false; });
+ window.addEventListener('pointermove', e => {
+ if (!isDragging) return;
+ camAngle -= (e.clientX - prevX) * 0.008;
+ prevX = e.clientX;
+ });
+ renderer.domElement.addEventListener('wheel', e => {
+ e.preventDefault();
+ desiredCam = null;
+ camRadius = Math.max(8, Math.min(34, camRadius + e.deltaY * 0.015));
+ }, { passive: false });
+
+ window.addEventListener('resize', () => {
+ if (!container || !renderer) return;
+ const nw = container.clientWidth || 960;
+ const nh = container.clientHeight || 540;
+ camera.aspect = nw / nh;
+ camera.updateProjectionMatrix();
+ renderer.setSize(nw, nh);
+ });
+
+ clock = new THREE.Clock();
+ animate();
+ }
+
+ function focusCamera(preset) {
+ autoOrbit = false;
+ if (preset === 'hq') {
+ desiredCam = { angle: 0.0, radius: 10.0, height: 6.4, target: new THREE.Vector3(0, 1.8, -9.6) };
+ } else if (preset === 'break') {
+ desiredCam = { angle: 0.65, radius: 9.5, height: 5.8, target: new THREE.Vector3(8.0, 1.2, 6.4) };
+ } else if (preset === 'armory') {
+ desiredCam = { angle: -1.1, radius: 10.5, height: 5.8, target: new THREE.Vector3(-10.4, 1.5, -3.8) };
+ } else {
+ autoOrbit = true;
+ desiredCam = { angle: 0.34, radius: 15.5, height: 18.5, target: new THREE.Vector3(0, 0.4, -3.2) };
+ }
+ }
+
+ function setCommanderAvatar(url) {
+ if (!commanderScreenMesh || !url || typeof THREE === 'undefined') return;
+ new THREE.TextureLoader().load(url + '?t=' + Date.now(), tex => {
+ commanderScreenMesh.material = new THREE.MeshBasicMaterial({ map: tex });
+ commanderScreenMesh.material.needsUpdate = true;
+ });
+ }
+
+ function setHallTheme(hexColor) {
+ if (!initialized) return;
+ const c = parseInt(String(hexColor || '#22c55e').replace('#', ''), 16) || 0x22c55e;
+ if (accentLight) accentLight.color.setHex(c);
+ if (gridHelper && scene) {
+ scene.remove(gridHelper);
+ gridHelper = new THREE.GridHelper(42, 42, c, 0x1e293b);
+ gridHelper.position.y = 0.01;
+ scene.add(gridHelper);
+ }
+ }
+
+ function syncSoldiers(agents) {
+ if (!initialized) init();
+ if (!scene) return;
+
+ soldierRigs.forEach(r => scene.remove(r.group));
+ soldierRigs.clear();
+ emptyLabelSpots = [];
+ if (labelsContainer) labelsContainer.innerHTML = '';
+
+ let breakIdx = 0;
+ agents.forEach((a, i) => {
+ const slot = deskSlots[i % deskSlots.length] || { x: 0, z: 0, color: 0x22c55e, screenMeshes: [] };
+ const isWorking = a.status === 'working';
+ const connected = !a.wiring || a.wiring.state !== 'needs_key';
+
+ const paint = (status) => {
+ if (!slot.screenMeshes || !slot.screenMeshes.length) return;
+ const tex = createMonitorTexture(a.current_task || a.role || '', status, slot.color);
+ slot.screenMeshes.forEach(m => {
+ m.material = new THREE.MeshBasicMaterial({ map: tex });
+ m.material.needsUpdate = true;
+ });
+ };
+
+ if (!connected) {
+ // Empty seat: no soldier, the screen says why. Better than a body
+ // standing there pretending a model is connected.
+ paint('empty');
+ if (labelsContainer) {
+ const el = document.createElement('div');
+ el.className = 'soldier-label is-empty';
+ el.innerHTML = `<div class="s-name">${a.rank ? a.rank + ' ' : ''}${a.name} · <span style="color:#94a3b8">○ مقعد فاضي</span></div>`;
+ labelsContainer.appendChild(el);
+ emptyLabelSpots.push({ el, x: slot.x, z: slot.z });
+ }
+ return;
+ }
+
+ const rig = createSoldierRig(a, i);
+ paint(isWorking ? 'working' : 'idle');
+
+ if (a.is_leader) {
+ // Leader stands on the elevated Grand Commander HQ stage!
+ rig.targetPos.set(0, 0.9, -11.0);
+ rig.group.position.copy(rig.targetPos);
+ rig.group.rotation.y = 0; // Facing the army!
+ // Real state, not a pose: an idle commander stands at HQ doing nothing.
+ rig.state = isWorking ? 'working' : 'break';
+ } else if (isWorking) {
+ rig.targetPos.set(slot.x, 0, slot.z + 0.68);
+ rig.group.position.copy(rig.targetPos);
+ rig.group.rotation.y = Math.PI;
+ rig.state = 'working';
+ } else {
+ // Idle soldier goes to 3D Break Corner to drink coffee!
+ const bSlot = breakSlots[breakIdx % breakSlots.length];
+ breakIdx++;
+ rig.targetPos.set(bSlot.x, 0, bSlot.z);
+ rig.group.position.copy(rig.targetPos);
+ rig.group.rotation.y = Math.PI;
+ rig.state = 'break';
+ rig.mug.visible = true;
+ }
+
+ scene.add(rig.group);
+
+ if (labelsContainer) {
+ const el = document.createElement('div');
+ el.className = 'soldier-label';
+ el.id = 's-label-' + a.id;
+ const badge = a.is_leader ? ' ' : '';
+ const stateTxt = a.status === 'working' ? ' شغال' : ' فاضي';
+ const taskTxt = (a.status === 'working' && a.current_task) ? ` · ${a.current_task}` : '';
+ el.innerHTML = `<div class="salute-bubble" id="s-bubble-${a.id}">أمرك يا فندم! </div>
+ <div class="s-name">${badge}${a.rank || ''} ${a.name}</div>
+ <div class="s-task">${stateTxt}${taskTxt}</div>`;
+ el.onclick = () => { if (window.openAgentModal) window.openAgentModal(a.id); };
+ labelsContainer.appendChild(el);
+ rig.labelEl = el;
+ rig.bubbleEl = document.getElementById('s-bubble-' + a.id);
+ }
+ soldierRigs.set(a.id, rig);
+ });
+ }
+
+ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
+ soldierRigs.forEach((rig, id) => {
+ // STRICT MILITARY HIERARCHY: Leader NEVER salutes! Only specialists salute the Leader!
+ if (rig.isLeader) return;
+ if (!agentIds || agentIds.includes(id)) {
+ rig.state = 'salute';
+ rig.saluteTimer = 2.8;
+ rig.mug.visible = false;
+ if (rig.bubbleEl) {
+ rig.bubbleEl.textContent = message;
+ rig.bubbleEl.classList.add('show');
+ }
+ }
+ });
+ }
+
+ function animate() {
+ requestAnimationFrame(animate);
+ if (!renderer || !scene || !camera) return;
+ const dt = clock.getDelta();
+ const t = clock.getElapsedTime();
+
+ if (desiredCam) {
+ camAngle = THREE.MathUtils.lerp(camAngle, desiredCam.angle, 0.06);
+ camRadius = THREE.MathUtils.lerp(camRadius, desiredCam.radius, 0.06);
+ camHeight = THREE.MathUtils.lerp(camHeight, desiredCam.height, 0.06);
+ camTarget.lerp(desiredCam.target, 0.06);
+ } else if (autoOrbit && !isDragging) {
+ camAngle += dt * 0.09;
+ }
+
+ camera.position.x = camTarget.x + Math.sin(camAngle) * camRadius;
+ camera.position.z = camTarget.z + Math.cos(camAngle) * camRadius;
+ camera.position.y = camHeight;
+ camera.lookAt(camTarget);
+
+ if (radarDish) radarDish.rotation.y += dt * 1.6;
+ dataPulses.forEach(p => {
+ const slot = deskSlots[p.slotIdx];
+ if (!slot) return;
+ const u = (Math.sin(t * 1.3 + p.phase) + 1) * 0.5;
+ p.mesh.position.set(slot.x * u, 1.4 + Math.sin(u * Math.PI) * 2.8, -12.0 + (slot.z + 12.0) * u);
+ });
+
+ const w = renderer.domElement.clientWidth;
+ const h = renderer.domElement.clientHeight;
+ const labelSpots = [];
+
+ soldierRigs.forEach(rig => {
+ if (rig.isLeader) {
+ // Leader commanding authority stance (hands clasped/issuing orders — NEVER salutes!)
+ rig.rightUpper.rotation.x = THREE.MathUtils.lerp(rig.rightUpper.rotation.x, -0.35 + Math.sin(t * 2) * 0.08, 0.1);
+ rig.rightLower.rotation.x = THREE.MathUtils.lerp(rig.rightLower.rotation.x, -0.45, 0.1);
+ rig.leftArm.rotation.x = -0.25;
+ rig.ring.material.color.setHex(0xf59e0b);
+ rig.ring.scale.setScalar(1.0 + Math.sin(t * 3) * 0.08);
+ } else if (rig.state === 'salute') {
+ rig.saluteTimer -= dt;
+ rig.rightUpper.rotation.x = THREE.MathUtils.lerp(rig.rightUpper.rotation.x, -2.35, 0.22);
+ rig.rightUpper.rotation.z = THREE.MathUtils.lerp(rig.rightUpper.rotation.z, 0.45, 0.22);
+ rig.rightLower.rotation.x = THREE.MathUtils.lerp(rig.rightLower.rotation.x, -1.15, 0.22);
+ rig.rightLower.rotation.z = THREE.MathUtils.lerp(rig.rightLower.rotation.z, -0.55, 0.22);
+ rig.ring.material.color.setHex(0xf59e0b);
+ rig.ring.scale.setScalar(1.0 + Math.sin(t * 10) * 0.12);
+ if (rig.saluteTimer <= 0) {
+ rig.state = rig.agent.status === 'working' ? 'working' : 'break';
+ rig.mug.visible = rig.state === 'break';
+ if (rig.bubbleEl) rig.bubbleEl.classList.remove('show');
+ }
+ } else if (rig.state === 'break') {
+ // Sipping coffee animation at Break Corner 
+ const sip = Math.max(0, Math.sin(t * 1.6 + rig.deskIdx));
+ rig.rightUpper.rotation.x = THREE.MathUtils.lerp(rig.rightUpper.rotation.x, -0.8 - sip * 0.85, 0.12);
+ rig.rightUpper.rotation.z = THREE.MathUtils.lerp(rig.rightUpper.rotation.z, 0.18, 0.12);
+ rig.rightLower.rotation.x = THREE.MathUtils.lerp(rig.rightLower.rotation.x, -0.6 - sip * 0.5, 0.12);
+ rig.leftArm.rotation.x = 0.05;
+ rig.ring.material.color.setHex(0xf59e0b);
+ rig.mug.visible = true;
+ } else {
+ // Working / typing at desk
+ rig.rightUpper.rotation.x = THREE.MathUtils.lerp(rig.rightUpper.rotation.x, -0.7 + Math.sin(t * 6) * 0.14, 0.12);
+ rig.rightUpper.rotation.z = THREE.MathUtils.lerp(rig.rightUpper.rotation.z, 0, 0.12);
+ rig.rightLower.rotation.x = THREE.MathUtils.lerp(rig.rightLower.rotation.x, -0.55, 0.12);
+ rig.rightLower.rotation.z = THREE.MathUtils.lerp(rig.rightLower.rotation.z, 0, 0.12);
+ rig.leftArm.rotation.x = -0.7 + Math.cos(t * 6) * 0.14;
+ rig.ring.material.color.setHex(rig.accentColor);
+ rig.ring.scale.setScalar(1.0);
+ }
+
+ if (rig.labelEl) {
+ const pos = new THREE.Vector3();
+ rig.group.getWorldPosition(pos);
+ pos.y += 2.4;
+ pos.project(camera);
+ const x = (pos.x * 0.5 + 0.5) * w;
+ const y = (-pos.y * 0.5 + 0.5) * h;
+ const bubbleShown = !!(rig.bubbleEl && rig.bubbleEl.classList.contains('show'));
+ labelSpots.push({ el: rig.labelEl, x, y, h: bubbleShown ? 62 : 34, visible: pos.z < 1 });
+ }
+ });
+
+ emptyLabelSpots.forEach(s => {
+ const pos = new THREE.Vector3(s.x, 1.85, s.z);
+ pos.project(camera);
+ const x = (pos.x * 0.5 + 0.5) * w;
+ const y = (-pos.y * 0.5 + 0.5) * h;
+ labelSpots.push({ el: s.el, x, y, h: 34, visible: pos.z < 1 });
+ });
+
+ // De-overlap soldier name labels: sort by screen x, then push any label
+ // that would collide with an already-placed one upward, so clusters of
+ // soldiers at adjacent desks no longer stack their name pills.
+ labelSpots.sort((a, b) => a.x - b.x);
+ const placedLabels = [];
+ labelSpots.forEach(s => {
+ if (!s.visible) { s.el.style.display = 'none'; return; }
+ let y = s.y;
+ for (let bumps = 0; bumps < 5; bumps++) {
+ const hit = placedLabels.find(p => Math.abs(p.x - s.x) < 130 && Math.abs(p.y - y) < Math.max(p.h, s.h));
+ if (!hit) break;
+ y = hit.y - Math.max(hit.h, s.h) - 6;
+ }
+ y = Math.max(y, 10);
+ placedLabels.push({ x: s.x, y, h: s.h });
+ s.el.style.transform = `translate(-50%, -100%) translate(${s.x}px, ${y}px)`;
+ s.el.style.display = 'block';
+ });
+
+ renderer.render(scene, camera);
+ }
+
+ window.Army3D = { init, syncSoldiers, triggerSalute, setCommanderAvatar, setHallTheme, focusCamera };
+ if (document.readyState === 'loading') {
+ document.addEventListener('DOMContentLoaded', () => init());
+ } else {
+ init();
+ }
+})();
+
+</script>
+<script>
+let lang = 'ar';
+let agents = [];
+let providers = [];
+let halls = [];
+let activeHallId = 'all';
+
+const I18N = {
+ ar: {
+ brandTitle: 'قاعدة سند ونور', brandSub: 'المكتب لايف • قاعدة بيانات واحدة',
+ navOverview: 'المكتب لايف', navAgents: 'الوكلاء والرتب', navEmployees: 'الموظفين', navMemory: 'الميموري الموحد',
+ navKanban: 'لوحة المهام', navApprovals: 'الموافقات', navLogs: 'السجلات والاستهلاك',
+ theme: 'المظهر', refresh: 'تحديث', office2d: 'المكتب الحي 2D',
+ chatTitle: 'محادثة مع الريس (بالميموري الموحد)', verifyLabel: 'تحقق متقاطع', send: 'إرسال',
+ agentsTitle: 'إدارة الوكلاء', addAgent: 'إضافة وكيل', memoryTitle: 'خزنة الميموري الموحد (FTS5)',
+ exportDb: 'تصدير قاعدة البيانات JSON', save: 'حفظ', kanbanTitle: 'لوحة المهام (Attention Board)',
+ add: 'إضافة', approvalsTitle: 'طابور الموافقات (تليجرام + الداشبورد)',
+ logsTitle: 'السجلات الحية', usageTitle: 'الاستهلاك والتكلفة',
+ leader: ' الريس', makeLeader: 'عيّن ريس', edit: 'تعديل', del: 'حذف'
+ },
+ en: {
+ brandTitle: 'Sand & Noor Base', brandSub: 'Live office • one database',
+ navOverview: 'Command Center', navAgents: 'Agents & Org', navEmployees: 'Employees', navMemory: 'Unified Memory',
+ navKanban: 'Attention Board', navApprovals: 'Approvals', navLogs: 'Logs & Usage',
+ theme: 'Theme', refresh: 'Refresh', office2d: '2D Live Office',
+ chatTitle: 'Chat with Leader (Unified Memory)', verifyLabel: 'Cross-Verify', send: 'Send',
+ agentsTitle: 'Agents Roster', addAgent: 'Add Agent', memoryTitle: 'Unified Memory Vault (FTS5)',
+ exportDb: 'Export Single DB JSON', save: 'Save', kanbanTitle: 'Attention Board (Kanban)',
+ add: 'Add', approvalsTitle: 'Approvals Queue (Telegram + Web)',
+ logsTitle: 'Live Logs', usageTitle: 'Usage & Cost',
+ leader: ' Leader', makeLeader: 'Set Leader', edit: 'Edit', del: 'Delete'
+ }
+};
+
+function esc(s) {
+ return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+window.__STATIC_MODE = false;
+window.__lastSync = Date.now();
+
+function showStaticBanner() {
+ const el = document.getElementById('staticBanner');
+ if (!el) return;
+ const meta = (window.STATIC_DATA || {})['/api/meta'] || {};
+ const t = document.getElementById('staticBannerTime');
+ if (t) t.textContent = meta.synced_at_local || '—';
+ el.style.display = 'block';
+}
+
+async function api(path, method = 'GET', body = null) {
+ const base = (window.API_BASE || '').replace(/\/$/, '');
+ try {
+ const res = await fetch(base + path, {
+ method,
+ headers: { 'Content-Type': 'application/json' },
+ body: body ? JSON.stringify(body) : undefined
+ });
+ if (!res.ok) throw new Error(await res.text());
+ const data = await res.json();
+ if (!window.__STATIC_MODE) window.__lastSync = Date.now();
+ return data;
+ } catch (e) {
+ // Static copy of the base: no server, so read the snapshot taken from the
+ // real database and say so on the page instead of pretending it is live.
+ const key = path.split('?')[0];
+ const sd = window.STATIC_DATA || {};
+ if (method === 'GET' && sd[key] !== undefined) {
+ if (!window.__STATIC_MODE) { window.__STATIC_MODE = true; showStaticBanner(); }
+ return sd[key];
+ }
+ throw e;
+ }
+}
+
+function needServer() {
+ if (window.__STATIC_MODE) {
+ alert('دي نسخة ثابتة للعرض. الأزرار اللي بتحتاج سيرفر (تشغيل تاسك، إرسال، حفظ) مش شغالة هنا.');
+ return true;
+ }
+ return false;
+}
+
+// «لايف · ٢ شغالين دلوقتي» + how old the state is, so stale never reads as live.
+function updateLiveCounter() {
+ const el = document.getElementById('liveCounter');
+ if (!el) return;
+ const busy = (agents || []).filter(a => a.status === 'working').length;
+ const connected = (agents || []).filter(a => !a.wiring || a.wiring.state !== 'needs_key').length;
+ const total = (agents || []).length;
+ el.innerHTML = `<b>لايف · ${busy} شغالين دلوقتي</b>` +
+ `<span class="muted"> · ${connected} متوصلين من ${total} · ${total - connected} مقعد فاضي</span>`;
+ const age = document.getElementById('liveAge');
+ if (age) {
+ if (window.__STATIC_MODE) {
+ const meta = (window.STATIC_DATA || {})['/api/meta'] || {};
+ age.textContent = `دي لقطة ثابتة من ${meta.synced_at_local || '—'}`;
+ } else {
+ const s = Math.round((Date.now() - (window.__lastSync || Date.now())) / 1000);
+ age.textContent = s < 5 ? 'آخر تحديث دلوقتي' : `آخر تحديث قبل ${s} ثانية`;
+ }
+ }
+}
+setInterval(updateLiveCounter, 1000);
+
+// Navigation
+document.querySelectorAll('.nav-btn').forEach(btn => {
+ btn.onclick = () => {
+ document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+ document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('view-' + btn.dataset.view).classList.add('active');
+ };
+});
+
+function toggleTheme() {
+ const html = document.documentElement;
+ html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+
+function toggleLang() {
+ lang = lang === 'ar' ? 'en' : 'ar';
+ document.documentElement.lang = lang;
+ document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+ document.querySelectorAll('[data-i18n]').forEach(el => {
+ const k = el.dataset.i18n;
+ if (I18N[lang][k]) el.textContent = I18N[lang][k];
+ });
+ loadAll();
+}
+
+async function loadProviders() {
+ providers = await api('/api/providers');
+ const opts = providers.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.default_model || 'custom')})</option>`).join('');
+ document.getElementById('f-provider').innerHTML = opts;
+ document.getElementById('f-fb-provider').innerHTML = '<option value="">— None —</option>' + opts;
+}
+
+async function loadStats() {
+ const s = await api('/api/db/stats');
+ document.getElementById('topDbStats').textContent = ` ${s.agents}A · ${s.memories}M · ${s.tasks}T`;
+ document.getElementById('dbSizeLabel').textContent = `${(s.db_size_bytes / 1024).toFixed(1)} KB · ${s.logs} logs`;
+ const badge = document.getElementById('navPendingBadge');
+ badge.style.display = s.pending_approvals > 0 ? 'inline-block' : 'none';
+ badge.textContent = s.pending_approvals;
+
+ document.getElementById('kpiGrid').innerHTML = `
+ <div class="kpi"><div class="label"> Agents</div><div class="val">${s.agents}</div><div class="sub">1 Leader + ${Math.max(0, s.agents - 1)} Specialists</div></div>
+ <div class="kpi"><div class="label"> Unified Memory</div><div class="val">${s.memories}</div><div class="sub">FTS5 Searchable</div></div>
+ <div class="kpi"><div class="label"> Tasks</div><div class="val">${s.tasks}</div><div class="sub">Attention Board</div></div>
+ <div class="kpi"><div class="label"> Pending Approvals</div><div class="val" style="color:${s.pending_approvals ? 'var(--amber)' : 'var(--green)'}">${s.pending_approvals}</div><div class="sub">Total: ${s.approvals}</div></div>
+ <div class="kpi"><div class="label"> Tokens / Est. Cost</div><div class="val">${s.total_tokens}</div><div class="sub">$${Number(s.total_cost_usd).toFixed(4)} (${s.usage_calls} calls)</div></div>
+ `;
+}
+
+async function loadCommander() {
+ const c = await api('/api/commander');
+ document.getElementById('commanderName').textContent = c.name || 'القائد الأعلى';
+ document.getElementById('commanderTitle').textContent = c.title || 'Supreme Commander';
+ const box = document.getElementById('commanderAvatarBox');
+ if (c.avatar_url) {
+ box.innerHTML = `<img src="${esc(c.avatar_url)}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover">`;
+ if (window.Army3D) window.Army3D.setCommanderAvatar(c.avatar_url);
+ }
+}
+
+async function uploadCommanderPhoto(input) {
+ const file = input.files && input.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = async () => {
+ await api('/api/commander/avatar', 'POST', { data_url: reader.result });
+ await loadCommander();
+ if (window.Army3D) window.Army3D.triggerSalute(null, 'تحية للقائد الأعلى! ');
+ };
+ reader.readAsDataURL(file);
+}
+
+async function loadHalls() {
+ halls = await api('/api/halls');
+ const tabs = document.getElementById('hallTabs');
+ if (tabs) {
+ const allBtn = `<button class="btn ${activeHallId === 'all' ? '' : 'ghost'}" onclick="selectHall('all')"> كل القاعدة (${agents.length})</button>`;
+ const hBtns = halls.map(h => `
+ <button class="btn ${String(activeHallId) === String(h.id) ? '' : 'ghost'}"
+ style="${String(activeHallId) === String(h.id) ? `background:${h.accent_color};color:#052e16` : ''}"
+ onclick="selectHall(${h.id})">${esc(h.icon)} ${esc(lang === 'ar' ? (h.name_ar || h.name) : h.name)} (${h.soldier_count || 0})</button>
+ `).join('');
+ tabs.innerHTML = allBtn + hBtns;
+ }
+ const fHall = document.getElementById('f-hall');
+ if (fHall) {
+ fHall.innerHTML = halls.map(h => `<option value="${h.id}">${esc(h.icon)} ${esc(h.name_ar || h.name)}</option>`).join('');
+ }
+}
+
+function selectHall(id) {
+ activeHallId = id;
+ const h = halls.find(x => String(x.id) === String(id));
+ const filtered = id === 'all' ? agents : agents.filter(a => String(a.hall_id) === String(id));
+ if (window.Army3D) {
+ window.Army3D.setHallTheme(h ? h.accent_color : '#22c55e');
+ window.Army3D.syncSoldiers(filtered);
+ }
+ loadHalls();
+}
+
+async function addHallPrompt() {
+ const name = prompt('اسم القاعة الجديدة (مثلاً: Security Hall / قاعة الأمن السيبراني):');
+ if (!name || !name.trim()) return;
+ await api('/api/halls', 'POST', { name: name.trim(), name_ar: name.trim(), icon: '', accent_color: '#38bdf8' });
+ await loadHalls();
+}
+
+async function loadAgents() {
+ agents = await api('/api/agents');
+ const leader = agents.find(a => a.is_leader);
+ document.getElementById('topLeader').textContent = leader ? ` ${leader.rank || 'General'} ${leader.name}` : ' —';
+ document.getElementById('officeSubtitle').textContent = `${agents.length} soldiers on duty`;
+
+ const visibleSoldiers = activeHallId === 'all' ? agents : agents.filter(a => String(a.hall_id) === String(activeHallId));
+ if (window.Army3D) window.Army3D.syncSoldiers(visibleSoldiers);
+ updateLiveCounter();
+
+ const tgBotAgent = document.getElementById('tg-bot-agent');
+ if (tgBotAgent) {
+ tgBotAgent.innerHTML = '<option value="">ربط بجندي (اختياري)</option>' + agents.map(a => `<option value="${a.id}">${esc(a.rank || 'Captain')} ${esc(a.name)}</option>`).join('');
+ }
+
+ // Group-feed send box agent dropdown
+ const gfAgent = document.getElementById('gf-agent');
+ if (gfAgent) {
+ gfAgent.innerHTML = agents.map(a => `<option value="${a.id}">${esc(a.rank || 'Captain')} ${esc(a.name)}</option>`).join('');
+ }
+
+ // Agents Roster
+ document.getElementById('agentsList').innerHTML = agents.map(a => `
+ <div class="agent-card ${a.is_leader ? 'leader' : ''}">
+ <div class="row" style="justify-content:space-between">
+ <div>
+ <b>${esc(a.name)}</b> ${a.is_leader ? `<span class="chip" style="background:var(--amber);color:#451a03">${I18N[lang].leader}</span>` : ''}
+ <div class="muted">${esc(a.role)}</div>
+ <div class="muted"> ${esc((a.wiring && a.wiring.label) || '—')} · ${esc(a.provider)}${a.model ? '/' + esc(a.model) : ''}</div>
+ <div class="muted"> ${a.current_task ? esc(a.current_task) : 'مفيش تاسك مفتوحة'}</div>
+ </div>
+ <div class="row">
+ ${a.is_leader ? '' : `<button class="btn amber" onclick="makeLeader(${a.id})">${I18N[lang].makeLeader}</button>`}
+ <button class="btn ghost" onclick="openAgentModal(${a.id})">${I18N[lang].edit}</button>
+ ${a.is_leader ? '' : `<button class="btn danger" onclick="delAgent(${a.id})">${I18N[lang].del}</button>`}
+ </div>
+ </div>
+ </div>
+ `).join('');
+
+ // Populate task assignee dropdown
+ const sel = document.getElementById('t-assignee');
+ sel.innerHTML = '<option value="">Unassigned</option>' + agents.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+}
+
+// Bot status chip: a managed soldier is NOT "stopped" — it is alive under
+// the Leader's command (only the Leader polls; soldiers work through him).
+// Only a failed token (running:false) shows as stopped.
+function botStatusChip(b) {
+ if (!b) return ' بدون بوت';
+ if (b.managed_by_leader) return b.running ? ' تحت قيادة الريس' : ' واقف';
+ return b.running ? ' شغال' : ' واقف';
+}
+
+// Unified Employees view: every agent + its live bot + current task + last Telegram activity
+async function loadEmployees() {
+ const el = document.getElementById('employeesList');
+ const unlinkedEl = document.getElementById('unlinkedBotsList');
+ if (!el) return;
+ try {
+ const [agts, bots, tasks, tgLogs] = await Promise.all([
+ api('/api/agents'),
+ api('/api/bots/status').catch(() => []),
+ api('/api/tasks').catch(() => []),
+ api('/api/logs?limit=100&channel=telegram').catch(() => [])
+ ]);
+ const botByAgent = {};
+ const unlinked = [];
+ bots.forEach(b => {
+ if (b.agent_id != null && agts.some(a => a.id === b.agent_id)) botByAgent[b.agent_id] = b;
+ else unlinked.push(b);
+ });
+ el.innerHTML = agts.map(a => {
+ const b = botByAgent[a.id];
+ const current = tasks.filter(t => t.assignee_agent_id === a.id && (t.status === 'working' || t.status === 'waiting'))
+ .sort((x, y) => y.id - x.id)[0];
+ const lastLog = tgLogs.filter(l => l.agent_id === a.id).slice(-1)[0];
+ return `
+ <div class="agent-card ${a.is_leader ? 'leader' : ''}">
+ <div class="row" style="justify-content:space-between">
+ <div>
+ <b>${esc(a.rank || 'Captain')} ${esc(a.name)}</b>
+ ${a.is_leader ? `<span class="chip" style="background:var(--amber);color:#451a03">${I18N[lang].leader}</span>` : ''}
+ <span class="chip">${a.status === 'working' ? ' شغال' : ' فاضي'}</span>
+ <div class="muted">${esc(a.role || '')}</div>
+ <div class="muted"> ${b ? `@${esc(b.username || '—')} ${botStatusChip(b)}${b.polling !== false ? ` · آخر فحص قبل ${b.last_poll_age_s < 0 ? '—' : b.last_poll_age_s + 'ث'}` : ''}` : ' بدون بوت'}</div>
+ <div class="muted"> التاسك الحالية: ${current ? esc(current.title) + ` (${esc(current.status)})` : '—'}</div>
+ <div class="muted"> آخر نشاط تليجرام: ${lastLog ? esc(lastLog.content.slice(0, 120)) : '—'}</div>
+ </div>
+ <div class="row">
+ <button class="btn ghost" onclick="openAgentModal(${a.id})">${I18N[lang].edit}</button>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('') || '<div class="muted">لا يوجد موظفون بعد.</div>';
+ if (unlinkedEl) {
+ unlinkedEl.innerHTML = unlinked.map(b => `
+ <div class="mem-item">
+ <div>
+ <b> ${b.username ? '@' + esc(b.username) : esc(b.agent_name || 'Bot')}</b>
+ <span class="chip">${botStatusChip(b)}</span>
+ <div class="muted">${esc(b.mask || '')}</div>
+ </div>
+ </div>
+ `).join('') || '<div class="muted">كل البوتات مربوطة بموظفين.</div>';
+ }
+ } catch (e) {
+ el.innerHTML = '<div class="muted">تعذّر تحميل الموظفين.</div>';
+ }
+}
+
+function openAgentModal(id = null) {
+ const modal = document.getElementById('agentModal');
+ const a = id ? agents.find(x => x.id === id) : null;
+ document.getElementById('a-id').value = a ? a.id : '';
+ document.getElementById('modalTitle').textContent = a ? ` ${a.name}` : ` ${I18N[lang].addAgent}`;
+ document.getElementById('f-name').value = a ? a.name : '';
+ document.getElementById('f-rank').value = a ? (a.rank || 'Captain') : 'Captain';
+ document.getElementById('f-role').value = a ? a.role : '';
+ if (document.getElementById('f-hall')) document.getElementById('f-hall').value = a && a.hall_id ? a.hall_id : (halls[0]?.id || '');
+ document.getElementById('f-provider').value = a ? (a.provider || 'telegram') : 'telegram';
+ document.getElementById('f-model').value = a ? (a.model || '') : '';
+ document.getElementById('f-fb-provider').value = a ? (a.fallback_provider || '') : '';
+ document.getElementById('f-fb-model').value = a ? (a.fallback_model || '') : '';
+ document.getElementById('f-baseurl').value = a ? (a.custom_base_url || '') : '';
+ document.getElementById('f-key').value = a && a.api_key_set ? '***' : '';
+ document.getElementById('f-tg').value = a && a.telegram_bot_token_set ? '***' : '';
+ document.getElementById('f-prompt').value = a ? (a.system_prompt || '') : '';
+ modal.classList.add('open');
+}
+
+function closeAgentModal() {
+ document.getElementById('agentModal').classList.remove('open');
+}
+
+async function saveAgent() {
+ const id = document.getElementById('a-id').value;
+ const payload = {
+ name: document.getElementById('f-name').value.trim(),
+ rank: document.getElementById('f-rank').value,
+ hall_id: document.getElementById('f-hall')?.value ? Number(document.getElementById('f-hall').value) : null,
+ role: document.getElementById('f-role').value.trim() || 'assistant',
+ provider: document.getElementById('f-provider').value || 'telegram',
+ model: document.getElementById('f-model').value.trim(),
+ fallback_provider: document.getElementById('f-fb-provider').value,
+ fallback_model: document.getElementById('f-fb-model').value.trim(),
+ custom_base_url: document.getElementById('f-baseurl').value.trim(),
+ api_key: document.getElementById('f-key').value,
+ telegram_bot_token: document.getElementById('f-tg').value,
+ system_prompt: document.getElementById('f-prompt').value
+ };
+ if (!payload.name) return alert('Name is required');
+ if (id) await api(`/api/agents/${id}`, 'PUT', payload);
+ else await api('/api/agents', 'POST', payload);
+ closeAgentModal();
+ loadAll();
+}
+
+async function makeLeader(id) { await api(`/api/agents/${id}/make-leader`, 'POST'); loadAll(); }
+async function delAgent(id) { if (!confirm('Delete agent?')) return; await api(`/api/agents/${id}`, 'DELETE'); loadAll(); }
+
+// Unified Memory
+async function loadMemory() {
+ const q = encodeURIComponent(document.getElementById('memSearch').value.trim());
+ const scope = document.getElementById('memScopeFilter').value;
+ const qs = `?q=${q}${scope ? `&scope=${scope}` : ''}`;
+ const items = await api('/api/memory' + qs);
+ document.getElementById('memoryList').innerHTML = items.map(m => `
+ <div class="mem-item">
+ <div>
+ <div class="row" style="margin-bottom:4px">
+ <span class="chip ${esc(m.scope)}">${esc(m.scope)}</span>
+ <span class="muted">${esc(m.category)}</span>
+ ${m.agent_name ? `<span class="muted">· ${esc(m.agent_name)}</span>` : ''}
+ ${m.tags ? `<span class="muted">· #${esc(m.tags)}</span>` : ''}
+ </div>
+ <div>${esc(m.content)}</div>
+ </div>
+ <button class="btn danger" onclick="delMemory(${m.id})">✕</button>
+ </div>
+ `).join('') || '<div class="muted">No memories found.</div>';
+}
+
+async function addMemoryItem() {
+ const content = document.getElementById('m-content').value.trim();
+ if (!content) return;
+ await api('/api/memory', 'POST', {
+ content,
+ scope: document.getElementById('m-scope').value,
+ tags: document.getElementById('m-tags').value.trim(),
+ category: 'manual',
+ importance: 3
+ });
+ document.getElementById('m-content').value = '';
+ document.getElementById('m-tags').value = '';
+ loadMemory();
+ loadStats();
+}
+
+async function delMemory(id) { await api(`/api/memory/${id}`, 'DELETE'); loadMemory(); loadStats(); }
+
+async function exportSingleDb() {
+ const snap = await api('/api/db/export');
+ const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = 'unified-agent-office-db.json';
+ a.click();
+}
+
+// Kanban
+async function loadTasks() {
+ // The reassign dropdown needs the agent list; loadAll runs loaders
+ // concurrently, so fetch it here if loadAgents hasn't filled it yet.
+ if (!agents.length) { try { agents = await api('/api/agents'); } catch (e) {} }
+ const ts = await api('/api/tasks');
+ const cols = { waiting: [], working: [], done: [], failed: [] };
+ ts.forEach(t => (cols[t.status] || cols.waiting).push(t));
+ document.getElementById('kanbanBoard').innerHTML = Object.entries(cols).map(([k, list]) => `
+ <div class="k-col">
+ <h3>${k} (${list.length})</h3>
+ ${list.map(t => `
+ <div class="k-task">
+ <b>${esc(t.title)}</b>
+ ${t.assignee_name ? `<div class="muted"> ${esc(t.assignee_name)}</div>` : ''}
+ ${t.description ? `<div class="muted">${esc(t.description)}</div>` : ''}
+ ${t.result ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap"> النتيجة: ${esc(t.result.slice(0, 500))}${t.result.length > 500 ? '…' : ''}</div>` : ''}
+ <div class="row" style="margin-top:8px">
+ ${t.assignee_agent_id && (k === 'waiting' || k === 'working') ? `<button class="btn" onclick="runTask(${t.id})">▶ شغّلها</button>` : ''}
+ ${t.assignee_agent_id && (k === 'waiting' || k === 'working') ? `<button class="btn ghost" onclick="dispatchTask(${t.id})"> تليجرام</button>` : ''}
+ ${k !== 'working' ? `<button class="btn ghost" onclick="setTask(${t.id},'working')">Working</button>` : ''}
+ ${k !== 'done' ? `<button class="btn ok" onclick="setTask(${t.id},'done')">Done</button>` : ''}
+ <button class="btn danger" onclick="deleteTask(${t.id})">✕</button>
+ </div>
+ <div class="row" style="margin-top:6px">
+ <select onchange="reassignTask(${t.id}, this.value)" style="flex:1">
+ <option value="">إعادة تعيين لـ…</option>
+ ${agents.map(a => `<option value="${a.id}" ${t.assignee_agent_id === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+ </select>
+ </div>
+ </div>
+ `).join('')}
+ </div>
+ `).join('');
+}
+
+async function addTask() {
+ const title = document.getElementById('t-title').value.trim();
+ if (!title) return;
+ const assignee = document.getElementById('t-assignee').value;
+ await api('/api/tasks', 'POST', { title, assignee_agent_id: assignee ? Number(assignee) : null });
+ document.getElementById('t-title').value = '';
+ if (window.Army3D) window.Army3D.triggerSalute(assignee ? [Number(assignee)] : null, 'تم استلام المهمة! ');
+ loadTasks();
+ loadStats();
+}
+
+async function setTask(id, status) { await api(`/api/tasks/${id}`, 'PATCH', { status }); loadTasks(); }
+
+async function dispatchTask(id) {
+ try {
+ await api(`/api/tasks/${id}/dispatch`, 'POST');
+ alert(' تم إرسال المهمة للجروب — بيتنفذ دلوقتي، والنتيجة هتظهر هنا وفي الجروب.');
+ } catch (e) {
+ alert(' فشل الإرسال: ' + (e.message || e));
+ }
+ loadTasks();
+}
+
+async function deleteTask(id) { if (!confirm('Delete task?')) return; await api(`/api/tasks/${id}`, 'DELETE'); loadTasks(); loadStats(); }
+
+async function reassignTask(id, agentId) {
+ if (!agentId) return;
+ await api(`/api/tasks/${id}`, 'PATCH', { assignee_agent_id: Number(agentId) });
+ loadTasks();
+}
+
+// Approvals
+async function loadApprovals() {
+ const list = await api('/api/approvals');
+ document.getElementById('approvalsList').innerHTML = list.map(a => `
+ <div class="mem-item">
+ <div>
+ <b>${esc(a.title)}</b>
+ <span class="chip" style="margin-inline-start:6px">${esc(a.status)}</span>
+ ${a.description ? `<div class="muted">${esc(a.description)}</div>` : ''}
+ </div>
+ <div class="row">
+ ${a.status === 'pending' ? `<button class="btn ok" onclick="decide(${a.id},'approve')"> Approve</button><button class="btn danger" onclick="decide(${a.id},'reject')"> Reject</button>` : ''}
+ </div>
+ </div>
+ `).join('') || '<div class="muted">No approvals yet.</div>';
+}
+
+async function addApproval() {
+ const title = document.getElementById('a-title').value.trim();
+ if (!title) return;
+ await api('/api/approvals', 'POST', { title });
+ document.getElementById('a-title').value = '';
+ loadApprovals();
+ loadStats();
+}
+
+async function decide(id, action) {
+ await api(`/api/approvals/${id}/${action}`, 'POST');
+ if (action === 'approve' && window.Army3D) window.Army3D.triggerSalute(null, 'تمت الموافقة يا فندم! ');
+ loadApprovals(); loadStats();
+}
+
+// Chat, Logs, Usage
+async function runTask(id) {
+ if (needServer()) return;
+ const btn = event && event.target; if (btn) { btn.disabled = true; btn.textContent = '… بيشتغل'; }
+ try {
+ const r = await api(`/api/tasks/${id}/run`, 'POST');
+ if (window.Army3D && r.agent) {
+ const a = agents.find(x => x.name === r.agent);
+ if (a) window.Army3D.triggerSalute([a.id], r.status === 'done' ? 'تم ' : 'فشل ');
+ }
+ if (r.status !== 'done') alert(`${r.agent}: ${r.result}`);
+ } catch (e) {
+ alert('مش قادر أشغل التاسك: ' + e.message);
+ }
+ loadAll();
+}
+
+async function sendChat() {
+ if (needServer()) return;
+ const inp = document.getElementById('chatInput');
+ const message = inp.value.trim();
+ if (!message) return;
+ inp.value = '';
+ const verify = document.getElementById('verifyToggle').checked;
+ const box = document.getElementById('chatLog');
+ box.innerHTML += `<div class="msg user"><b>You:</b> ${esc(message)}</div>`;
+ const r = await api('/api/chat', 'POST', { message, verify });
+ if (window.Army3D) window.Army3D.triggerSalute(r.salute_agents || null, 'أمرك يا فندم! ');
+ let extra = '';
+ if (r.failover_used) extra += `\n⚠ Quota Relay used (${r.provider}/${r.model})`;
+ if (r.handoffs && r.handoffs.length) extra += r.handoffs.map(h => `\n↪ [${h.agent}]: ${h.reply}`).join('');
+ if (r.verification) extra += `\n [Review by ${r.verification.reviewer}]: ${r.verification.notes}`;
+ box.innerHTML += `<div class="msg assistant"><b>${esc(r.agent.name)} (${esc(r.provider)}/${esc(r.model)}):</b> ${esc(r.reply + extra)}</div>`;
+ box.scrollTop = box.scrollHeight;
+ loadAll();
+}
+
+async function loadLogs() {
+ const ch = document.getElementById('logChannel').value;
+ const ls = await api(`/api/logs?limit=80&channel=${ch}`);
+ document.getElementById('logsList').innerHTML = ls.map(l => `
+ <div class="msg ${esc(l.role)}"><b>[${esc(l.channel)}] ${esc(l.agent_name || l.role)}:</b> ${esc(l.content)}</div>
+ `).join('');
+ const chat = ls.filter(l => l.channel === 'dashboard' && l.role !== 'system').slice(-12);
+ document.getElementById('chatLog').innerHTML = chat.map(l => `
+ <div class="msg ${esc(l.role)}"><b>${esc(l.agent_name || l.role)}:</b> ${esc(l.content)}</div>
+ `).join('');
+}
+
+async function loadUsage() {
+ const u = await api('/api/usage');
+ document.getElementById('usageTable').innerHTML = u.map(x => `
+ <tr><td>${esc(x.agent || '?')}</td><td>${esc(x.provider)} / ${esc(x.model)}</td><td>${x.calls}</td><td>${x.tokens}</td><td>$${Number(x.cost_usd || 0).toFixed(5)}</td></tr>
+ `).join('') || '<tr><td colspan="5" class="muted">No usage yet.</td></tr>';
+}
+
+// Telegram Hub & Tool Connections
+async function loadTgHub() {
+ const [accs, bots] = await Promise.all([api('/api/telegram-hub/accounts'), api('/api/telegram-hub/bots')]);
+ const accEl = document.getElementById('tgAccountsList');
+ if (accEl) {
+ accEl.innerHTML = accs.map(a => `
+ <div class="mem-item">
+ <div><b>${esc(a.label)}</b> <span class="chip">${esc(a.status)}</span><div class="muted">${esc(a.phone)}</div></div>
+ <button class="btn danger" onclick="delTgAccount(${a.id})">✕</button>
+ </div>
+ `).join('') || '<div class="muted">لا توجد حسابات مربوطة بعد.</div>';
+ }
+ const botEl = document.getElementById('tgBotsList');
+ if (botEl) {
+ botEl.innerHTML = bots.map(b => `
+ <div class="mem-item">
+ <div>
+ <b> ${esc(b.name)}</b> <span class="chip">${esc(b.status)}</span>
+ <div class="muted">${b.username ? '@' + esc(b.username) : ''} ${b.agent_name ? '· الجندي: ' + esc(b.agent_name) : ''} ${b.group_chat_id ? '· Group: ' + esc(b.group_chat_id) : ''}</div>
+ </div>
+ <div class="row">
+ <button class="btn ghost" onclick="verifyTgBot(${b.id})">فحص</button>
+ <button class="btn danger" onclick="delTgBot(${b.id})">✕</button>
+ </div>
+ </div>
+ `).join('') || '<div class="muted">لا توجد بوتات مربوطة بعد.</div>';
+ }
+ // Live bots from Render env vars (BOT_TOKENS) — read-only, managed in Render.
+ const envEl = document.getElementById('tgEnvBotsList');
+ if (envEl) {
+ try {
+ const envBots = await api('/api/bots/status');
+ envEl.innerHTML = envBots.map(b => `
+ <div class="mem-item">
+ <div>
+ <b> ${b.username ? '@' + esc(b.username) : esc(b.agent_name || 'Bot')}</b>
+ ${b.is_leader ? ' <span class="chip" style="background:var(--amber);color:#451a03">Leader</span>' : ''}
+ <span class="chip">${botStatusChip(b)}</span>
+ <div class="muted">${b.agent_name ? 'الجندي: ' + esc(b.agent_name) + ' · ' : ''}${esc(b.mask || '')}</div>
+ </div>
+ </div>
+ `).join('') || '<div class="muted">لا توجد بوتات من متغيرات البيئة.</div>';
+ } catch (e) {
+ envEl.innerHTML = '<div class="muted">تعذّر تحميل بوتات متغيرات البيئة.</div>';
+ }
+ }
+ loadGroupFeed();
+}
+
+async function addTgAccount() {
+ const label = document.getElementById('tg-acc-label').value.trim();
+ const phone = document.getElementById('tg-acc-phone').value.trim();
+ if (!label || !phone) return alert('الاسم ورقم الهاتف مطلوبين');
+ await api('/api/telegram-hub/accounts', 'POST', { label, phone });
+ document.getElementById('tg-acc-label').value = '';
+ document.getElementById('tg-acc-phone').value = '';
+ loadTgHub();
+}
+async function delTgAccount(id) { await api(`/api/telegram-hub/accounts/${id}`, 'DELETE'); loadTgHub(); }
+
+async function addTgBot() {
+ const name = document.getElementById('tg-bot-name').value.trim();
+ const encrypted_token = document.getElementById('tg-bot-token').value.trim();
+ const agent_id = document.getElementById('tg-bot-agent').value ? Number(document.getElementById('tg-bot-agent').value) : null;
+ const group_chat_id = document.getElementById('tg-bot-group').value.trim();
+ if (!name || !encrypted_token) return alert('اسم البوت والتوكن مطلوبين');
+ await api('/api/telegram-hub/bots', 'POST', { name, encrypted_token, agent_id, group_chat_id });
+ document.getElementById('tg-bot-name').value = '';
+ document.getElementById('tg-bot-token').value = '';
+ loadAll();
+}
+async function verifyTgBot(id) {
+ const r = await api(`/api/telegram-hub/bots/${id}/verify`, 'POST');
+ alert(r.ok ? ` تم التحقق: @${r.username}` : ` فشل: ${r.error}`);
+ loadTgHub();
+}
+async function delTgBot(id) { await api(`/api/telegram-hub/bots/${id}`, 'DELETE'); loadTgHub(); }
+
+// Group feed (telegram_messages) + send box
+async function loadGroupFeed() {
+ const el = document.getElementById('groupFeedList');
+ if (!el) return;
+ try {
+ const msgs = await api('/api/telegram-hub/messages?limit=50');
+ el.innerHTML = msgs.map(m => `
+ <div class="msg ${m.direction === 'IN' ? 'user' : 'assistant'}">
+ <b>${m.direction === 'IN' ? ' ' + esc(m.sender_name || 'القائد') : ' ' + esc(m.bot_username ? '@' + m.bot_username : (m.agent_name || 'بوت'))}:</b>
+ ${esc(m.text)}
+ <div class="muted" style="font-size:11px">${esc(m.created_at || '')}</div>
+ </div>
+ `).join('') || '<div class="muted">لا توجد رسائل في الجروب بعد.</div>';
+ el.scrollTop = el.scrollHeight;
+ } catch (e) {
+ el.innerHTML = '<div class="muted">تعذّر تحميل سجل الجروب.</div>';
+ }
+}
+
+async function sendGroupMessage() {
+ const agentId = document.getElementById('gf-agent').value;
+ const inp = document.getElementById('gf-text');
+ const text = inp.value.trim();
+ if (!agentId || !text) return alert('اختار الجندي واكتب الرسالة');
+ try {
+ await api('/api/telegram-hub/send', 'POST', { agent_id: Number(agentId), text });
+ inp.value = '';
+ loadGroupFeed();
+ } catch (e) {
+ alert(' فشل الإرسال: ' + (e.message || e));
+ }
+}
+
+async function loadConnections() {
+ const list = await api('/api/connections');
+ const el = document.getElementById('connectionsList');
+ if (!el) return;
+ el.innerHTML = list.map(c => `
+ <div class="mem-item">
+ <div>
+ <b> ${esc(c.name)}</b> <span class="chip">${esc(c.tool_id)}</span> <span class="chip global">${esc(c.status)}</span>
+ <div class="muted">${c.base_url ? esc(c.base_url) + ' · ' : ''}Secret: ${c.secret_value_set ? '*** ' : '—'}</div>
+ </div>
+ <div class="row">
+ <button class="btn ghost" onclick="verifyConn(${c.id})">فحص الاتصال</button>
+ <button class="btn danger" onclick="delConn(${c.id})">✕</button>
+ </div>
+ </div>
+ `).join('') || '<div class="muted">لا توجد أدوات مربوطة بعد — أضف أي API أو أداة من الأعلى.</div>';
+}
+
+async function addConnection() {
+ const tool_id = document.getElementById('conn-tool').value;
+ const name = document.getElementById('conn-name').value.trim() || tool_id;
+ const secret_value = document.getElementById('conn-secret').value.trim();
+ const base_url = document.getElementById('conn-url').value.trim();
+ await api('/api/connections', 'POST', { tool_id, name, secret_value, base_url });
+ document.getElementById('conn-name').value = '';
+ document.getElementById('conn-secret').value = '';
+ document.getElementById('conn-url').value = '';
+ loadConnections();
+}
+async function verifyConn(id) {
+ const r = await api(`/api/connections/${id}/verify`, 'POST');
+ alert(r.ok ? ` الاتصال شغال (${r.detail || r.username || 'OK'})` : ` فشل: ${r.error || r.detail}`);
+ loadConnections();
+}
+async function delConn(id) { await api(`/api/connections/${id}`, 'DELETE'); loadConnections(); }
+
+const DEMO_HALLS = [
+ { id: 1, name: 'HQ Command', name_ar: 'قاعة القيادة', icon: '', accent_color: '#f59e0b', soldier_count: 1 },
+ { id: 2, name: 'Visuals & Review', name_ar: 'قاعة الصور والمراجعة', icon: '', accent_color: '#06b6d4', soldier_count: 1 },
+ { id: 3, name: 'Model Wing', name_ar: 'قاعة الموديلات', icon: '', accent_color: '#22c55e', soldier_count: 5 },
+ { id: 4, name: 'Build & Ops', name_ar: 'قاعة البناء والنشر', icon: '', accent_color: '#a855f7', soldier_count: 0 }
+];
+
+const DEMO_SOLDIERS = [
+ { id: 1, name: 'سند', rank: 'قائد الأركان', role: 'يقرأ الطلب، يوزّع الشغل، يتابع، ويسلّم', provider: 'instinct', model: '', is_leader: true, hall_id: 1, status: 'idle', current_task: '', wiring: { state: 'internal', label: 'إحنا — الشغل بيتنفذ هنا' } },
+ { id: 2, name: 'نور', rank: 'قائدة المحتوى', role: 'الصور والتصميم والمراجعة', provider: 'muse', model: '', is_leader: false, hall_id: 2, status: 'idle', current_task: '', wiring: { state: 'internal', label: 'إحنا — الشغل بيتنفذ هنا' } },
+ { id: 3, name: 'ChatGPT', rank: 'رقيب أول', role: 'كتابة وصياغة', provider: 'pollinations', model: 'openai-fast', is_leader: false, hall_id: 3, status: 'idle', current_task: '', wiring: { state: 'free', label: 'متصل — قناة مجانية بدون مفتاح' } },
+ { id: 4, name: 'Gemini', rank: 'رقيب', role: 'بحث وتحليل', provider: 'gemini', model: '', is_leader: false, hall_id: 3, status: 'idle', current_task: '', wiring: { state: 'needs_key', label: 'محتاج مفتاح مجاني' } },
+ { id: 5, name: 'OpenRouter', rank: 'رقيب', role: 'بوابة موديلات', provider: 'openrouter', model: '', is_leader: false, hall_id: 3, status: 'idle', current_task: '', wiring: { state: 'needs_key', label: 'محتاج مفتاح مجاني' } },
+ { id: 6, name: 'Mistral', rank: 'رقيب', role: 'صياغة سريعة', provider: 'mistral', model: '', is_leader: false, hall_id: 3, status: 'idle', current_task: '', wiring: { state: 'needs_key', label: 'محتاج مفتاح مجاني' } },
+ { id: 7, name: 'SambaNova', rank: 'رقيب', role: 'استدلال سريع', provider: 'sambanova', model: '', is_leader: false, hall_id: 3, status: 'idle', current_task: '', wiring: { state: 'needs_key', label: 'محتاج مفتاح مجاني' } }
+];
+
+function bootLive3DShowcase() {
+ halls = DEMO_HALLS;
+ agents = DEMO_SOLDIERS;
+ document.getElementById('topLeader').textContent = ' قائد الأركان سند';
+ document.getElementById('topDbStats').textContent = ' 7 مكاتب · 4 قاعات · 3D';
+ document.getElementById('officeSubtitle').textContent = 'القاعدة بتحمّل من غير سيرفر — دي حالة ثابتة';
+ const tabs = document.getElementById('hallTabs');
+ if (tabs) {
+ const allBtn = `<button class="btn ${activeHallId === 'all' ? '' : 'ghost'}" onclick="selectHall('all')"> كل القاعدة (${agents.length})</button>`;
+ tabs.innerHTML = allBtn + halls.map(h => `
+ <button class="btn ${String(activeHallId) === String(h.id) ? '' : 'ghost'}"
+ style="${String(activeHallId) === String(h.id) ? `background:${h.accent_color};color:#052e16` : ''}"
+ onclick="selectHall(${h.id})">${h.icon} ${h.name_ar} (${h.soldier_count})</button>
+ `).join('');
+ }
+ if (window.Army3D) {
+ const visible = activeHallId === 'all' ? agents : agents.filter(a => String(a.hall_id) === String(activeHallId));
+ window.Army3D.syncSoldiers(visible);
+ setTimeout(() => window.Army3D.triggerSalute(null, 'أمرك يا فندم! '), 1200);
+ }
+}
+
+async function loadSkills() {
+ const list = await api('/api/skills');
+ const el = document.getElementById('skillsList');
+ if (!el) return;
+ el.innerHTML = list.map(s => `
+ <div class="mem-item">
+ <div>
+ <b> ${esc(s.name)}</b> <span class="chip">${esc(s.category)}</span> <span class="muted">· used: ${s.usage_count}</span>
+ <div class="muted">Triggers: ${esc(s.triggers)}</div>
+ <div style="margin-top:4px;white-space:pre-wrap;font-size:12px">${esc(s.instructions)}</div>
+ </div>
+ <div class="row">
+ <button class="btn ${s.enabled ? 'ok' : 'ghost'}" onclick="toggleSkill(${s.id}, ${!s.enabled})">${s.enabled ? 'مفعّلة' : 'موقوفة'}</button>
+ <button class="btn danger" onclick="delSkill(${s.id})">✕</button>
+ </div>
+ </div>
+ `).join('') || '<div class="muted">لا توجد مهارات بعد.</div>';
+}
+
+async function addSkillItem() {
+ const name = document.getElementById('sk-name').value.trim();
+ const instructions = document.getElementById('sk-inst').value.trim();
+ const triggers = document.getElementById('sk-triggers').value.trim();
+ const category = document.getElementById('sk-cat').value.trim() || 'general';
+ if (!name || !instructions) return alert('الاسم وخطوات التنفيذ مطلوبين');
+ await api('/api/skills', 'POST', { name, instructions, triggers, category });
+ document.getElementById('sk-name').value = '';
+ document.getElementById('sk-inst').value = '';
+ document.getElementById('sk-triggers').value = '';
+ loadSkills();
+}
+
+async function toggleSkill(id, enabled) { await api(`/api/skills/${id}`, 'PUT', { enabled }); loadSkills(); }
+async function delSkill(id) { await api(`/api/skills/${id}`, 'DELETE'); loadSkills(); }
+
+let loadAllRetryTimer = null;
+const _LOADERS = [loadCommander, loadProviders, loadStats, loadAgents, loadEmployees, loadMemory, loadSkills, loadTasks, loadApprovals, loadLogs, loadUsage, loadTgHub, loadConnections, loadHalls];
+async function loadAll(only = null) {
+ // Load sections in small batches so the free Render instance never gets
+ // 13 heavy requests at once (a burst can stall it past the 5s health
+ // check and get the instance killed). Retry only the failed sections.
+ const list = only || _LOADERS;
+ let failed = [];
+ for (let i = 0; i < list.length; i += 5) {
+ const batch = list.slice(i, i + 5);
+ const results = await Promise.allSettled(batch.map(fn => fn()));
+ results.forEach((r, j) => { if (r.status === 'rejected') failed.push(batch[j]); });
+ if (i + 5 < list.length) await new Promise(res => setTimeout(res, 400));
+ }
+ if (!only && failed.length === list.length) {
+ console.warn('Backend offline — booting Live 3D Military Base Showcase');
+ bootLive3DShowcase();
+ return;
+ }
+ if (failed.length > 0 && !loadAllRetryTimer) {
+ console.warn('Some sections failed to load (' + failed.length + '), retrying in 5s…');
+ loadAllRetryTimer = setTimeout(() => { loadAllRetryTimer = null; loadAll(failed); }, 5000);
+ }
+}
+
+loadAll();
+setInterval(() => { loadStats(); loadLogs(); loadEmployees(); loadGroupFeed(); }, 30000);
+
+</script>
+</body>
+</html>
