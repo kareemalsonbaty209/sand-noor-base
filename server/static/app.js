@@ -30,7 +30,9 @@ window.fetch = function (url, opts) {
   return _snFetch(url, opts);
 };
 _snFetch('api/mode').then(r => r.json()).then(d => {
-  SN_READONLY = !!d.read_only;
+  // The one-time link sets an HttpOnly admin cookie; the server tells this
+  // browser whether it holds it. With it, the page behaves like the owner's.
+  SN_READONLY = d.viewer_can_write ? false : !!d.read_only;
   if (!SN_READONLY) return;
   const bar = document.createElement('div');
   bar.style.cssText = 'background:#1b2430;border-bottom:1px solid #2c3a4a;color:#9fb3c8;' +
