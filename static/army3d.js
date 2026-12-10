@@ -315,6 +315,109 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
 // this fills the wall runs and the corners with the things an office actually
 // accumulates: shelving behind each pod, filing cabinets, a printer, a water
 // cooler, a coat rack, bins and a few boxes on the floor.
+// Wall furniture: the back wall ran blank from the window head to the ceiling
+// and read as a hall. A clock, two framed notices and a whiteboard give the
+// eye something at working height without turning the wall into decoration.
+function buildWallFurniture() {
+ const z = -12.56;   // just in front of the back wall
+ const frameMat = new THREE.MeshStandardMaterial({ color: 0x2b2f34, roughness: 0.6, metalness: 0.2 });
+ const paperMat = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.9 });
+ const boardMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.35, envMapIntensity: 0.35 });
+ const inkMat = new THREE.MeshStandardMaterial({ color: 0x2f6f9e, roughness: 0.9 });
+
+ const panel = (w, h, x, y, mat, depth) => {
+ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth || 0.04), mat);
+ m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+ };
+
+ // Clock.
+ const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), frameMat);
+ clockRim.rotation.x = Math.PI / 2; clockRim.position.set(2.6, 4.6, z); scene.add(clockRim);
+ const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), paperMat);
+ clockFace.position.set(2.6, 4.6, z + 0.03); scene.add(clockFace);
+ [[0.0, 0.26, 0.02, 0.52], [0.15, -0.1, 0.02, 0.36]].forEach(([hx, hy, hw, hh]) => {
+ const hand = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, 0.01), frameMat);
+ hand.position.set(2.6 + hx, 4.6 + hy, z + 0.05); scene.add(hand);
+ });
+
+ // Two framed notices.
+ [[-0.6, 3.0, 1.0, 0.72], [5.4, 2.9, 0.86, 1.12]].forEach(([nx, ny, nw, nh]) => {
+ panel(nw + 0.08, nh + 0.08, nx, ny, frameMat);
+ panel(nw, nh, nx, ny, paperMat, 0.03);
+ // a few lines of print on each
+ for (let i = 0; i < 4; i++) {
+ const line = new THREE.Mesh(new THREE.BoxGeometry(nw * 0.62, 0.03, 0.01), inkMat);
+ line.position.set(nx - nw * 0.12, ny + nh * 0.26 - i * 0.13, z + 0.035); scene.add(line);
+ }
+ });
+
+ // Whiteboard, right of the window at working height.
+ panel(2.4, 1.3, 7.2, 2.5, frameMat);
+ panel(2.28, 1.18, 7.2, 2.5, boardMat, 0.03);
+ [[7.2, 2.75, 1.3, 0.02], [6.8, 2.4, 0.7, 0.015], [7.5, 2.15, 0.9, 0.015]].forEach(([lx, ly, lw, lh]) => {
+ const mark = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, 0.01), inkMat);
+ mark.position.set(lx, ly, z + 0.035); scene.add(mark);
+ });
+ const tray = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.1), frameMat);
+ tray.position.set(7.2, 1.82, z + 0.06); scene.add(tray);
+
+ // Blinds on the glazing: fourteen slats, half dropped.
+ const slatMat = new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.85, side: THREE.DoubleSide });
+ for (let i = 0; i < 14; i++) {
+ const slat = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.07, 0.02), slatMat);
+ slat.position.set(-7.0, 4.32 - i * 0.16, -12.5);
+ scene.add(slat);
+ }
+ const headrail = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.1, 0.1), frameMat);
+ headrail.position.set(-7.0, 4.42, -12.5); scene.add(headrail);
+
+ // Noticeboard with pinned papers, mid wall where people walk past it.
+ const nbFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.35, 0.05), frameMat);
+ nbFrame.position.set(10.4, 2.5, z + 0.05); scene.add(nbFrame);
+ const nbCork = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.23, 0.03),
+ new THREE.MeshStandardMaterial({ color: 0x9c7c53, roughness: 0.95 }));
+ nbCork.position.set(10.4, 2.5, z + 0.07); scene.add(nbCork);
+ [[9.7, 2.85, 0.42, 0.55, 0.06], [10.3, 2.72, 0.5, 0.36, -0.08], [10.95, 2.9, 0.36, 0.46, 0.12],
+  [9.85, 2.2, 0.5, 0.34, -0.05], [10.6, 2.15, 0.44, 0.4, 0.09], [11.15, 2.28, 0.3, 0.42, -0.11]].forEach(([nx, ny, nw, nh, rot]) => {
+ const paper = new THREE.Mesh(new THREE.BoxGeometry(nw, nh, 0.01), paperMat);
+ paper.position.set(nx, ny, z + 0.1); paper.rotation.z = rot; scene.add(paper);
+ });
+
+ // Air conditioner above the whiteboard end of the wall.
+ const ac = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 0.3), new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.6 }));
+ ac.position.set(10.6, 4.1, z + 0.15); ac.castShadow = true; scene.add(ac);
+ const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.06), frameMat);
+ acVent.position.set(10.6, 3.96, z + 0.28); scene.add(acVent);
+
+ // Cable trunking: one run at 2.35 m with a drop to the dais.
+ const trunk = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.13, 0.12), new THREE.MeshStandardMaterial({ color: 0xcfcabd, roughness: 0.8 }));
+ trunk.position.set(4.6, 2.35, z + 0.06); scene.add(trunk);
+ const drop = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), trunk.material);
+ drop.position.set(12.9, 1.2, z + 0.06); scene.add(drop);
+
+ // Wall-mounted status screen, near the dais side.
+ const statusFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.92, 0.06), frameMat);
+ statusFrame.position.set(3.2, 3.15, z + 0.05); scene.add(statusFrame);
+ const statusScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.82),
+ new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e3a5f, emissiveIntensity: 0.45 }));
+ statusScreen.position.set(3.2, 3.15, z + 0.09); scene.add(statusScreen);
+
+ // Fire extinguisher by the right end of the wall.
+ const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 12),
+ new THREE.MeshStandardMaterial({ color: 0x9e2b25, roughness: 0.5, metalness: 0.2 }));
+ ext.position.set(13.4, 0.55, z + 0.16); ext.castShadow = true; scene.add(ext);
+ const extTop = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 8), frameMat);
+ extTop.position.set(13.4, 0.86, z + 0.16); scene.add(extTop);
+
+ // Coat hook rail near the entrance end.
+ const rail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.05), frameMat);
+ rail.position.set(11.9, 1.72, z + 0.05); scene.add(rail);
+ for (let i = 0; i < 5; i++) {
+ const hook = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.09, 0.08), frameMat);
+ hook.position.set(11.45 + i * 0.22, 1.66, z + 0.09); scene.add(hook);
+ }
+}
+
 function buildOfficeClutter() {
  const g = new THREE.Group();
  const wood = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.75, envMapIntensity: 0.25 });
@@ -484,7 +587,7 @@ function buildOfficeClutter() {
  // No rug. A flat colour panel on a lit floor picks up the environment and
  // turns into a pale slab; the wood floor is the floor.
  // Two plants, silhouette first: narrow pot, visible trunk, irregular clumps.
- [[-12.6, -11.4, 1.05], [-12.6, 9.2, 0.95]].forEach(([px, pz, sc]) => {
+ [].forEach(([px, pz, sc]) => {   // cartoon plants removed: wrong art style
  const plant = new THREE.Group();
  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.27, 0.55, 14), potMat);
  pot.position.y = 0.275;
@@ -937,6 +1040,7 @@ function buildReception() {
 
   // Tall plant in the opposite corner.
   const plant = new THREE.Group();
+  plant.visible = false;   // cartoon plant removed; a modelled plant replaces it later
   plant.position.set(-0.25, 0, 1.95);
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.44, 14),
     new THREE.MeshStandardMaterial({ color: 0x8a6a52, roughness: 0.9 }));
@@ -1011,6 +1115,7 @@ function buildProps() {
     scene.add(leaves);
   });
 }
+ buildWallFurniture();
  buildOfficeClutter();
  buildGrandCommanderHQ();
  buildBreakCorner();
@@ -1048,14 +1153,7 @@ function buildProps() {
  radarDish = null;
  scene.add(tower);
 
- for (let i = 0; i < 8; i++) {
- const orb = new THREE.Mesh(
- new THREE.SphereGeometry(0.09, 10, 10),
- new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x6b8f7a : 0xa08a63 })
- );
- scene.add(orb);
- dataPulses.push({ mesh: orb, slotIdx: (i * 3) % Math.max(1, deskSlots.length), phase: i * 0.9 });
- }
+ // No floating orbs: pale discs drifting through an office read as broken light fittings.
  }
 
  function createSeatedPerson(agent, idx) {
