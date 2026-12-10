@@ -218,7 +218,7 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  const lounge = new THREE.Group();
  lounge.position.set(8.0, 0, 6.4);
 
- const floorMat = new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 1.0, envMapIntensity: 0.05 });
+ const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 1.0, envMapIntensity: 0.05 });
  const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.12, 8.5), floorMat);
  deck.position.y = 0.06;
  lounge.add(deck);
@@ -662,13 +662,13 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  scene.add(m);
  return m;
  };
- addWall(winL + 14, 8.6, 0.6, (winL - 14) / 2, 4.3, WALL_Z);           // left of window
- addWall(14 - winR, 8.6, 0.6, (winR + 14) / 2, 4.3, WALL_Z);           // right of window
+ addWall(winL + 14, 13, 0.6, (winL - 14) / 2, 6.5, WALL_Z);           // left of window
+ addWall(14 - winR, 13, 0.6, (winR + 14) / 2, 6.5, WALL_Z);           // right of window
  addWall(winR - winL, winB, 0.6, (winL + winR) / 2, winB / 2, WALL_Z);  // under the sill
- addWall(winR - winL, 8.6 - winT, 0.6, (winL + winR) / 2, (winT + 8.6) / 2, WALL_Z); // above
+ addWall(winR - winL, 13 - winT, 0.6, (winL + winR) / 2, (winT + 13) / 2, WALL_Z); // above
  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcfc7ba, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide });
  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(70, 0.3, 70), ceilMat);
- ceiling.position.set(0, 8.6, -6.0);
+ ceiling.position.set(0, 13, -6.0);
  ceiling.receiveShadow = true;
  scene.add(ceiling);
  // Window frame and the daylight behind it.
@@ -700,8 +700,8 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  // The sun does the lighting; a painted patch on the floor just washed the
  // room out, so there is none.
  [-13.9, 13.9].forEach(wx => {
- const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.6, 26), wallMat);
- sideWall.position.set(wx, 4.3, 0);
+ const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 13, 26), wallMat);
+ sideWall.position.set(wx, 6.5, 0);
  sideWall.receiveShadow = true;
  scene.add(sideWall);
  });
@@ -1005,7 +1005,7 @@ function buildProps() {
  scene.background = new THREE.Color(0xb3aa9c);
  scene.fog = null;
 
- camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 160);
+ camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 160);
  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
  renderer.shadowMap.enabled = true;
  renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1257,7 +1257,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       }
       window.dispatchEvent(new Event('resize'));
     };
-    window.__fixCam = { angle: 0.30, radius: 10.4, height: 5.4, tx: 1.8, ty: 0.9, tz: -4.4 };
+    window.__fixCam = { angle: 0, radius: 22, height: 7.5, tx: 0, ty: 2.5, tz: -5.5 };
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
@@ -1421,6 +1421,15 @@ async function attachHuman(slot, rig, animate) {
     // Skinned meshes are expensive in the shadow pass; seven of them stall the
     // frame. They receive shadows, they do not cast them.
     root.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false; } });
+    // A dark navy suit reads as a shadow from across the room. Lift the cloth
+    // to an office shirt grey so a seated person is visible at room distance;
+    // hair and shoes stay dark.
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const m = o.material;
+      if (/casualsuit/i.test(m.name || '')) m.color.setHex(0xd6dae0);
+      if (/skin/i.test(m.name || '')) m.color.setHex(0xd9a985);
+    });
     // The sitting clip is baked into the GLB at export time. That matters:
     // the FBX clip applied to the converted skeleton left the arms in a
     // T-pose, because the two files carry different bone rest transforms.
@@ -1453,6 +1462,7 @@ async function attachHuman(slot, rig, animate) {
     } catch (e) {}
     const at = placeHuman(root, slot);
     scene.add(root);
+    (window.__humans = window.__humans || []).push({ root, slot });
     if (rig && rig.group) rig.group.visible = false;
     console.log('human at', at.toArray(), 'clip:', root.userData.clipName);
   } catch (err) {
@@ -1583,9 +1593,10 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  labelSpots.forEach(s => {
  if (!s.visible) { s.el.style.display = 'none'; return; }
  let y = s.y;
- for (let bumps = 0; bumps < 5; bumps++) {
+ for (let bumps = 0; bumps < 8; bumps++) {
  const hit = placedLabels.find(p => Math.abs(p.x - s.x) < 130 && Math.abs(p.y - y) < Math.max(p.h, s.h));
  if (!hit) break;
+ if (bumps === 0) s.el.classList.add('is-compact');
  y = hit.y - Math.max(hit.h, s.h) - 6;
  }
  y = Math.max(y, 10);
@@ -1604,3 +1615,4 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  init();
  }
 })();
+

@@ -311,3 +311,12 @@ th { color: var(--muted); font-size: 12px; }
   letter-spacing: 0.2px;
   direction: rtl;
 }
+
+/* Narrow screens: the room fits seven desks across a phone, so labels
+   shrink and, where they would collide, drop their detail lines. */
+.soldier-label.is-compact .s-task, .soldier-label.is-compact .s-alias { display: none; }
+@media (max-width: 560px) {
+  .soldier-label .s-name { font-size: 9px; padding: 1px 6px; }
+  .soldier-label .s-task { font-size: 8px; max-width: 120px; }
+  .soldier-label .s-alias { font-size: 8px; }
+}
