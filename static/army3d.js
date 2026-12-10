@@ -1611,7 +1611,8 @@ function buildProps() {
 // Quaternius "Ultimate Modular Women", CC0 (creativecommons.org/publicdomain/zero/1.0/).
 // Rigged, 62 joints, self-contained glTF. Stylized rather than photoreal, which
 // is the trade we made to ship a model we are allowed to redistribute.
-const HUMAN_MODEL_URL = 'static/models/mpfb-agent.glb';
+let HUMAN_MODEL_URL = 'static/models/mpfb-agent.glb';
+try { const mq = new URLSearchParams(location.search).get('model'); if (mq) HUMAN_MODEL_URL = 'static/models/mpfb-agent-' + mq + '.glb'; } catch (e) {}
 const HUMAN_BAKED = true; // pose and real scale are baked into the GLB
 const SITTING_CLIP_URL = 'static/models/sitting-idle.fbx'; // optional drop-in
 const HUMAN_HEIGHT = 1.72; // metres: the room is built at real scale
