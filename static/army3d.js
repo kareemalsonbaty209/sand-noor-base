@@ -35,9 +35,8 @@
  let breakSlots = []; // [{x, z}] inside the 3D Coffee Break Corner
  let labelsContainer = null;
  let emptyLabelSpots = [];
- window.__testCam = false;
-let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 6.0, camHeight = 3.6;
- let camTarget = new THREE.Vector3(6.6, 0.85, -5.24);
+let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight = 6.3;
+ let camTarget = new THREE.Vector3(0, 0.5, -4.4);
  let desiredCam = null; // { angle, radius, height, target }
  let autoOrbit = true;
  let dataPulses = [];
@@ -635,7 +634,7 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 6.0, camHeight =
  // No grid. A grid floor reads as a game board; a matte floor reads as a room.
  gridHelper = null;
 
- const wallMat = new THREE.MeshStandardMaterial({ map: plasterTexture(), color: 0x9b9186, roughness: 0.95, metalness: 0.0 });
+ const wallMat = new THREE.MeshStandardMaterial({ map: plasterTexture(), color: 0x9b9186, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide });
 
  // Noor's painted textures: swap in once decoded, keep the procedural ones as
  // the immediate fallback so the room never flashes empty.
@@ -667,7 +666,7 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 6.0, camHeight =
  addWall(14 - winR, 6.5, 0.6, (winR + 14) / 2, 3.25, WALL_Z);           // right of window
  addWall(winR - winL, winB, 0.6, (winL + winR) / 2, winB / 2, WALL_Z);  // under the sill
  addWall(winR - winL, 6.5 - winT, 0.6, (winL + winR) / 2, (winT + 6.5) / 2, WALL_Z); // above
- const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcfc7ba, roughness: 0.95, metalness: 0.0 });
+ const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcfc7ba, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide });
  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(30, 0.3, 28), ceilMat);
  ceiling.position.set(0, 6.55, -6.0);
  ceiling.receiveShadow = true;
@@ -972,7 +971,7 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 6.0, camHeight =
  scene.background = new THREE.Color(0x141210);
  scene.fog = null;
 
- camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 160);
+ camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 160);
  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
  renderer.shadowMap.enabled = true;
  renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1189,31 +1188,36 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
     if (new URLSearchParams(location.search).get('stage') !== '1') return;
     const css = document.createElement('style');
     css.textContent = 'header,.topbar,.commander-bar{display:none!important}' +
-      '#army3dStage{height:100vh!important;min-height:0!important;border-radius:0!important}';
+      '#army3dStage{position:fixed!important;top:0!important;left:0!important;width:100vw!important;' +
+      'height:100vh!important;min-height:0!important;border-radius:0!important;z-index:9999!important}';
     document.head.appendChild(css);
     const go = () => {
       const st = document.getElementById('army3dStage');
       if (st) {
         // Lift the stage out of any clipped/transformed ancestor so a fixed
         // position resolves against the viewport, not a nested box.
+        st.style.setProperty('position', 'fixed', 'important');
+        st.style.setProperty('top', '0', 'important');
+        st.style.setProperty('left', '0', 'important');
+        st.style.setProperty('width', '100vw', 'important');
+        st.style.setProperty('height', '100vh', 'important');
+        st.style.setProperty('z-index', '9999', 'important');
+        st.setAttribute('data-fixed', getComputedStyle(st).position + ':' + st.clientWidth + 'x' + st.clientHeight);
         let el = st.parentElement;
         while (el && el !== document.body) {
           el.style.setProperty('overflow', 'visible', 'important');
           el.style.setProperty('transform', 'none', 'important');
           el.style.setProperty('filter', 'none', 'important');
           el.style.setProperty('contain', 'none', 'important');
+          el.style.setProperty('will-change', 'auto', 'important');
+          el.style.setProperty('perspective', 'none', 'important');
+          el.style.setProperty('backdrop-filter', 'none', 'important');
           el.style.setProperty('background', 'transparent', 'important');
           el.style.setProperty('box-shadow', 'none', 'important');
           el.style.setProperty('border', '0', 'important');
           el.style.setProperty('padding', '0', 'important');
           el.style.setProperty('margin', '0', 'important');
           el = el.parentElement;
-        }
-        if (!document.getElementById('stageSpacer')) {
-          const sp = document.createElement('div');
-          sp.id = 'stageSpacer';
-          sp.style.cssText = 'height:100vh;width:1px';
-          document.body.appendChild(sp);
         }
         st.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8);
       }
@@ -1413,41 +1417,11 @@ async function attachHuman(slot, rig, animate) {
       scene.add(blob);
     } catch (e) {}
     const at = placeHuman(root, slot);
-    try {
-      const dbg = document.getElementById('humanDebug') || (() => {
-        const d = document.createElement('div'); d.id = 'humanDebug'; d.style.display = 'none';
-        document.body.appendChild(d); return d;
-      })();
-      const proj = (() => {
-        try {
-          const v = new THREE.Vector3(at.x, at.y + 0.35, at.z).project(camera);
-          const r = renderer.domElement.getBoundingClientRect();
-          return [Math.round(r.left + (v.x + 1) / 2 * r.width), Math.round(r.top + (1 - v.y) / 2 * r.height)];
-        } catch (e) { return null; }
-      })();
-      window.__humanPos = at.clone();
-      const d2 = document.getElementById('humanDebug2') || (() => { const el = document.createElement('div'); el.id = 'humanDebug2'; el.style.display = 'none'; document.body.appendChild(el); return el; })();
-      const bx = new THREE.Box3().setFromObject(root);
-      const sz = bx.getSize(new THREE.Vector3());
-      let meshes = 0, visibleMeshes = 0;
-      root.traverse((o) => { if (o.isMesh) { meshes++; if (o.visible) visibleMeshes++; } });
-      d2.textContent = JSON.stringify({ track: (root.userData.firstTrack || 'none'), size: sz.toArray().map((n) => +n.toFixed(3)), min: bx.min.toArray().map((n) => +n.toFixed(2)), meshes, visibleMeshes });
-      dbg.textContent = JSON.stringify({ screen: proj, at: at.toArray(), clip: root.userData.clipName || '',
-        boneNames: (() => { const n = []; root.traverse((o) => { if (o.isBone) n.push(o.name); }); return n.slice(0, 8); })(),
-        bones: (() => { const b = root.getObjectByName('mixamorigHips') || root.getObjectByName('Hips'); const v = new THREE.Vector3(); if (b) b.getWorldPosition(v); return v.toArray(); })() });
-    } catch (e) {}
     scene.add(root);
     if (rig && rig.group) rig.group.visible = false;
     console.log('human at', at.toArray(), 'clip:', root.userData.clipName);
   } catch (err) {
     console.warn('human avatar failed', err);
-    try {
-      const d = document.getElementById('humanDebug') || (() => {
-        const el = document.createElement('div'); el.id = 'humanDebug'; el.style.display = 'none';
-        document.body.appendChild(el); return el;
-      })();
-      d.textContent = 'FAIL ' + (err && (err.message || err)) + ' | ' + (err && err.stack ? String(err.stack).slice(0, 400) : '');
-    } catch (e) {}
   }
 }
 
@@ -1484,17 +1458,10 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  camAngle += dt * 0.09;
  }
 
- if (window.__testCam) {
-   if (renderer && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; }
-   // Temporary verification shot: stand in front of the desk and look at it.
-   camera.position.set(6.6 + 1.75, 1.42, -5.24 - 2.35);
-   camera.lookAt(new THREE.Vector3(6.6, 0.92, -5.24));
- } else {
    camera.position.x = camTarget.x + Math.sin(camAngle) * camRadius;
    camera.position.z = camTarget.z + Math.cos(camAngle) * camRadius;
    camera.position.y = camHeight;
    camera.lookAt(camTarget);
- }
 
  if (radarDish) radarDish.rotation.y += dt * 1.6;
  dataPulses.forEach(p => {
