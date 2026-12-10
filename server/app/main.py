@@ -6,11 +6,13 @@ Quota Relay, Approvals, Attention Board (Kanban), and Live Dashboard.
 import asyncio
 import base64
 import hmac
+import logging
 import os
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlencode
 
 import httpx
 
@@ -19,9 +21,9 @@ try:
 except ImportError:
     def load_dotenv(*_a, **_kw):
         return False
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import db, llm, memory, multi_bot, orchestrator, skills_engine, telegram_hub
@@ -171,18 +173,67 @@ app.add_middleware(
 # deployment is read-only: strangers can look at the office, nobody can make
 # it act, spend, approve or store anything.
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
+ADMIN_COOKIE = "sn_admin"
+ADMIN_COOKIE_MAX_AGE = 30 * 24 * 3600  # 30 days
+
+
+class _RedactTokenFilter(logging.Filter):
+    """The one-time link carries the token in the query string, and the access
+    log prints the query string. Replace the value before anything is written."""
+
+    _pat = re.compile(r"(k=)[^&\s\"']+")
+
+    def filter(self, record):
+        try:
+            if isinstance(record.msg, str):
+                record.msg = self._pat.sub(r"\1REDACTED", record.msg)
+            if record.args:
+                record.args = tuple(
+                    self._pat.sub(r"\1REDACTED", a) if isinstance(a, str) else a
+                    for a in record.args
+                )
+        except Exception:
+            pass
+        return True
+
+
+for _name in ("uvicorn.access", "uvicorn.error", ""):
+    logging.getLogger(_name).addFilter(_RedactTokenFilter())
 
 
 def _admin_ok(request) -> bool:
+    """A caller is admin with the header, or with the cookie the one-time link
+    sets. The cookie is HttpOnly, so page scripts cannot read or copy it."""
     if not ADMIN_TOKEN:
         return False
-    supplied = request.headers.get("x-admin-token", "")
+    supplied = request.headers.get("x-admin-token", "") or request.cookies.get(ADMIN_COOKIE, "")
     return bool(supplied) and hmac.compare_digest(supplied, ADMIN_TOKEN)
 
 
 @app.middleware("http")
 async def _viewer_gate(request, call_next):
     path = request.url.path
+    # One-time admin link: /?k=<token> trades the token in the address bar for
+    # an HttpOnly cookie and redirects to the same page without it, so the
+    # token does not sit in history, in a shared screenshot or in a referrer.
+    key = request.query_params.get("k")
+    if ADMIN_TOKEN and key and hmac.compare_digest(key, ADMIN_TOKEN):
+        rest = [(k, v) for k, v in request.query_params.multi_items() if k != "k"]
+        qs = urlencode(rest)
+        target = path + (("?" + qs) if qs else "")
+        resp = RedirectResponse(target, status_code=303)
+        resp.set_cookie(
+            ADMIN_COOKIE,
+            ADMIN_TOKEN,
+            max_age=ADMIN_COOKIE_MAX_AGE,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            path="/",
+        )
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        return resp
     if request.method in ("GET", "HEAD", "OPTIONS"):
         if path == "/api/db/export" and not _admin_ok(request):
             return JSONResponse(
@@ -199,10 +250,16 @@ async def _viewer_gate(request, call_next):
 
 
 @app.get("/api/mode")
-def mode(request=None):
+def mode(request: Request):
     """What this deployment lets a visitor do, so the page can grey out the
-    controls instead of failing them one by one."""
-    return {"read_only": True, "admin_token_configured": bool(ADMIN_TOKEN)}
+    controls instead of failing them one by one. viewer_can_write is true only
+    for the browser that holds the admin cookie from the one-time link."""
+    can_write = _admin_ok(request)
+    return {
+        "read_only": not can_write,
+        "admin_token_configured": bool(ADMIN_TOKEN),
+        "viewer_can_write": can_write,
+    }
 db.init_db()
 UPLOADS_DIR = STATIC_DIR / "uploads"
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
