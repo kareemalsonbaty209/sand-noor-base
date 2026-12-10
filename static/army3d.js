@@ -707,10 +707,100 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  });
 
 
+// The near foreground of the stage camera: a rug, a low sofa, a coffee table
+// and a plant, so the bottom of the frame is a lounge corner instead of bare
+// floor. Noor's rug and pot textures, same set as the rest of the decor.
+function buildLoungeNook() {
+  const loader = new THREE.TextureLoader();
+  const tex = (f) => {
+    const t = loader.load('static/textures/' + f);
+    if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 2.8),
+    new THREE.MeshStandardMaterial({ map: tex('decor-rug.png'), color: 0x6f5540, roughness: 0.95 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(-0.2, 0.014, 0.9);
+  rug.receiveShadow = true;
+  scene.add(rug);
+
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x5b5348, roughness: 0.95 });
+  const clothDark = new THREE.MeshStandardMaterial({ color: 0x484138, roughness: 0.95 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.85 });
+
+  // Low sofa: back toward the camera, seat facing the desks.
+  const sofa = new THREE.Group();
+  sofa.position.set(-3.0, 0, 2.1);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.34, 1.05), cloth);
+  seat.position.y = 0.36;
+  sofa.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.62, 0.24), clothDark);
+  back.position.set(0, 0.72, 0.46);
+  sofa.add(back);
+  [-1.35, 1.35].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.5, 1.05), clothDark);
+    arm.position.set(ax, 0.55, 0);
+    sofa.add(arm);
+  });
+  // Two cushions, slightly turned.
+  [[-0.75, 0.12], [0.7, -0.1]].forEach(([cx, rz]) => {
+    const cu = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x8a7f6d, roughness: 0.98 }));
+    cu.position.set(cx, 0.6, 0.16);
+    cu.rotation.z = rz;
+    sofa.add(cu);
+  });
+  [-1.25, 1.25].forEach((lx) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.9), wood);
+    leg.position.set(lx, 0.1, 0);
+    sofa.add(leg);
+  });
+  scene.add(sofa);
+
+  // Coffee table in front of the sofa.
+  const table = new THREE.Group();
+  table.position.set(0.7, 0, 1.4);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.75), wood);
+  top.position.y = 0.42;
+  table.add(top);
+  [[-0.62, -0.28], [0.62, -0.28], [-0.62, 0.28], [0.62, 0.28]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.4, 0.07), wood);
+    leg.position.set(lx, 0.2, lz);
+    table.add(leg);
+  });
+  // A mug and a couple of papers on the table, so it is used, not staged.
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.12, 14),
+    new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.4 }));
+  mug.position.set(0.4, 0.52, 0.12);
+  table.add(mug);
+  const paper = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.22),
+    new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.9 }));
+  paper.position.set(-0.32, 0.47, -0.05);
+  paper.rotation.y = 0.22;
+  table.add(paper);
+  scene.add(table);
+
+  // Planted pot closing the corner.
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.7, 16),
+    new THREE.MeshStandardMaterial({ map: tex('pot-1.png'), roughness: 0.85 }));
+  pot.position.set(3.5, 0.36, 2.2);
+  scene.add(pot);
+  const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0x2b6b45, roughness: 0.9 }));
+  leaves.position.set(3.5, 0.92, 2.2);
+  leaves.scale.set(1, 0.95, 1);
+  scene.add(leaves);
+}
+
 function buildProps() {
   const loader = new THREE.TextureLoader();
   const map = (f) => {
     const t = loader.load('static/textures/' + f);
+    // three r147 decodes sRGB through `encoding`; `colorSpace` is the newer
+    // name. Set both so a texture is never read as linear and washed out.
+    if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
@@ -743,6 +833,7 @@ function buildProps() {
  buildBreakCorner();
  buildDecor();
  buildProps();
+ buildLoungeNook();
  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
  // Eight workstations: one per agent on the roster, plus a spare seat.
@@ -1005,7 +1096,7 @@ function buildProps() {
  scene.background = new THREE.Color(0xb3aa9c);
  scene.fog = null;
 
- camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 160);
+ camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 160);
  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
  renderer.shadowMap.enabled = true;
  renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1257,7 +1348,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       }
       window.dispatchEvent(new Event('resize'));
     };
-    window.__fixCam = { angle: 0, radius: 22, height: 7.5, tx: 0, ty: 2.5, tz: -5.5 };
+    window.__fixCam = { angle: 0.12, radius: 15, height: 6.0, tx: 0, ty: 2.2, tz: -5.5 };
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
