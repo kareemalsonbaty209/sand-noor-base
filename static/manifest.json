@@ -1,0 +1,18 @@
+{
+  "name": "قاعدة سند ونور — المكتب لايف",
+  "short_name": "قاعدة سند ونور",
+  "description": "مكتب الوكلاء لايف: سند ونور والموظفين على مكاتبهم، وشغال/فاضي باين على كل مقعد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b2521",
+  "theme_color": "#12181f",
+  "icons": [
+    { "src": "static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+office.db
+office.db-*
+.env
+.git/
+index_standalone.html
+tests/

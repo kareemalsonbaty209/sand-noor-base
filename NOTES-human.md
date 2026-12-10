@@ -1,0 +1,87 @@
+# Suzie avatar — state 11:55
+
+## Root cause found
+The GLB conversion was in centimetres (bbox 166 x 176 x 27). Scaling position
+tracks was a red herring: Box3 ignores skinning, so those numbers were the
+bind-pose geometry in cm.
+
+Real bug: the FBX clip played on the converted GLB left the ARMS in T-pose
+(legs and spine animated fine). Cause: the FBX and the converted skeleton carry
+different bone rest transforms, so the same quaternions land wrong.
+
+## Fix (works)
+Bake the animation into the GLB at export time:
+  static/convert.html -> exporter.parse(fbx, cb, err, {binary:true, animations: fbx.animations})
+Then load the GLB with scale 0.01 and play gltf.animations[0]. Verified in
+static/suzie-check.html (suzie-check9.png): seated, hands on thighs,
+1.669 x 1.764 m, hips world y 0.579.
+
+army3d.js v65: humanModel() sets g.scene.scale 0.01; sittingClip()/FBXLoader
+removed; attachHuman plays the baked clip.
+
+## Still to do
+1. Room render never landed (headless times out >95 s at tall viewports).
+   Need one frame showing her at the desk, centred on the chair.
+2. GLB is 8.78 MB, target 2-3 MB. 256 px texture shrink did not take effect.
+3. Remove __testCam scaffolding + humanDebug/humanDebug2 divs before deploy.
+4. Then the 10 Noor decor files.
+
+## Textures (12:15)
+The GLB had ZERO images: the FBX's embedded images had not decoded when the
+export ran, so the map was dropped. Extracted the atlas straight out of
+suzie-raw.fbx instead:
+  - static/models/tex-body.jpg  (1024, from the 4096 atlas, 120 KB)
+  - static/models/tex-hair-alpha.png (512 hair mask, 96 KB)
+dressHuman() in army3d.js applies them; texture.flipY = true (FBX UV convention).
+Hair = solid dark card + alphaMap + alphaTest 0.35.
+
+## Placement bug fixed (12:12)
+placeHuman read a stale world matrix and put her 93 m under the floor.
+Now: reset transform, force updateMatrixWorld, scale, update, measure hips,
+position, update. mixer.update(0.6) before placing so the seated pose is settled.
+
+## Screenshot mode
+?stage=1 hides header + commander bar and scrolls the room to the top of the
+viewport. Confirm frame: room-suzie8-crop.png (12:15).
+
+## 12:25 — all desks + monitor text (v75)
+- attachHuman now runs for EVERY desk (7 Suzie clones), rig hidden behind each.
+- createMonitorTexture takes wiring state: '● شغال' / '○ جاهز' / '○ محتاج مفتاح'.
+  No more 'فاضي' on a desk that has a person.
+- PROBLEM: with 7 clones the headless screenshot no longer finishes inside
+  95-105 s (it did with one). Needs a perf pass: skinned meshes should not cast
+  shadows (or shadow map smaller), and/or fewer samples. Then re-render.
+
+## Open items from parent (12:23)
+1. pale slab across the bottom third of the dashboard frame - not identified yet
+   (not the 3.2x0.24x1.0 step at z=3.4, not the ceiling). Look at what sits in
+   front of the camera at the default orbit position.
+2. framing: room should fill the panel like real10, camera high enough for 7 desks
+3. DONE in code (needs the frame)
+4. DONE in code (needs the frame)
+5. posters (poster-hodoo, poster-shoghl), pots (pot-paper, pot-round),
+   props (cup, paper, keyboard) not placed yet. Files in /downloads.
+
+## 12:31 — Suzie REMOVED (licensing)
+Mixamo forbids distributing raw character/animation files, so nothing
+Mixamo-derived may ship. Moved to /downloads/suzie-local/ (outside the served
+tree): human-suzie.glb, sitting-idle.fbx, suzie-raw.fbx, tex-body.jpg,
+tex-hair-alpha.png, and the older human.glb (unverified origin).
+Deleted static/convert.html, static/suzie-check.html, static/suzie-raw.html.
+army3d.js still points at the missing path -> load fails -> procedural rig
+fallback (clean degrade).
+
+## Perf (headless wall clock, SwiftShader)
+1 skinned human: 56-70 s per shot, completed.
+7 skinned humans: never completed; 4 attempts x 2 viewports all hit 95 s,
+even after: humans not casting shadows, PCFShadowMap instead of soft, idle
+desks holding pose (only "working" mixers update), blob shadows added.
+Hypothesis to test next: each SkeletonUtils clone re-uploads its skeleton
+instead of sharing; also check geometry/material sharing and skinned draw calls.
+
+## Licensing research (done)
+MakeHuman assets are CC0 - verified on
+https://static.makehumancommunity.org/about/license.html
+("All core assets are shared under Creative Commons, CC0 ... free to do as you
+see fit ... no attribution"). App code is AGPL/GPL, assets are not.
+Next: find a CC0 rigged human with a seated pose, or a CC0 seated clip.
