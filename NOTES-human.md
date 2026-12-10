@@ -130,3 +130,24 @@ no `origin`. Push to the full URL instead:
 
 Branch `office-rebuild` was pushed this way (head 81ae790). `main` is still the old
 build; merge to main only after the frames are approved.
+
+## Faces: state after the 16:35 run
+- Cause of the blank face: MPFB's skin material is a node setup the glTF exporter
+  cannot read, so the base mesh exported with NO base-colour texture (material had
+  only metallicFactor). Fix: build an explicit ShaderNodeTexImage material on the
+  skin with the CC0 skin diffuse (skins/<name>/<name>_diffuse.png) and pack it.
+  Export with export_image_format='AUTO' so alpha textures survive.
+- Eyes: the eye mesh is MPFB eyes/high-poly (or low-poly). It sits at the head
+  surface (bbox y -0.134..-0.111) but the iris does not read; the eyeball texture
+  is in the GLB, so the problem is socket geometry / UV scale. Next: two small iris
+  discs (dark ring + pupil) parented in front of the eyeballs, or scale the eye
+  mesh's UVs.
+- Skin tint: currently (0.86,0.70,0.60) multiplied over the diffuse -> too orange.
+  Use (1,1,1) and let the diffuse carry the tone, or a light tint per variant.
+- Hairline is a hard cap edge from short02.
+- mk3.py builds ONE variant to static/models/mpfb-agent-v2.glb (4.7 MB). The app
+  picks it up with ?model=v2 (army3d.js reads the query and swaps HUMAN_MODEL_URL).
+- Variants plan: loop mk3.py over (skin, hair, clothes) sets, export
+  mpfb-agent-a..d.glb, and in army3d.js load per-agent by index instead of cloning
+  one model. CC0 options on disk: skins young_/middleage_ x african/asian/caucasian,
+  hair short01..short04/afro01/bob01, clothes male_casualsuit01..06 + shoes01..06.
