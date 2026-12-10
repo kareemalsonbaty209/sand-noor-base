@@ -700,8 +700,8 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight 
  // The sun does the lighting; a painted patch on the floor just washed the
  // room out, so there is none.
  [-13.9, 13.9].forEach(wx => {
- const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.2, 26), wallMat);
- sideWall.position.set(wx, 2.6, 0);
+ const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 7.2, 26), wallMat);
+ sideWall.position.set(wx, 3.6, 0);
  sideWall.receiveShadow = true;
  scene.add(sideWall);
  });
