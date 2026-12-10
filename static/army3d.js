@@ -1881,12 +1881,12 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  if (rig.labelEl) {
  const pos = new THREE.Vector3();
  rig.group.getWorldPosition(pos);
- pos.y += 2.4;
+ pos.y += 1.9;
  pos.project(camera);
  const x = (pos.x * 0.5 + 0.5) * w;
  const y = (-pos.y * 0.5 + 0.5) * h;
  const bubbleShown = !!(rig.bubbleEl && rig.bubbleEl.classList.contains('show'));
- labelSpots.push({ el: rig.labelEl, x, y, h: bubbleShown ? 62 : 34, visible: pos.z < 1 });
+ labelSpots.push({ el: rig.labelEl, x, y, h: bubbleShown ? 62 : 34, visible: pos.z < 1 && y > 6 && y < h - 2 && x > 8 && x < w - 8 });
  }
  });
 
@@ -1906,7 +1906,7 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
 
  const clusters = [];
  vis.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x)).forEach(s => {
- const c = clusters.find(c => Math.abs(c.cy - s.y) < 48 && s.x > c.minX - 130 && s.x < c.maxX + 130);
+ const c = clusters.find(c => Math.abs(c.cy - s.y) < 90 && s.x > c.minX - 420 && s.x < c.maxX + 420);
  if (c) {
  c.items.push(s);
  c.cy = c.cy * (c.items.length - 1) / c.items.length + s.y / c.items.length;
@@ -1920,22 +1920,32 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  const items = c.items.slice().sort((a, b) => a.x - b.x);
  items.forEach(s => s.el.classList.remove('is-compact'));
  let widths = items.map(s => Math.min(s.el.offsetWidth || 90, 170));
- let total = widths.reduce((a, b) => a + b, 0) + (items.length - 1) * 10;
- if (total > Math.min(w * 0.92, 430)) {
+ const rowTotal = (ws) => {
+ const rows = [[], []];
+ ws.forEach((v, i) => rows[i % 2].push(v));
+ return rows.map(r => r.reduce((a, b) => a + b, 0) + Math.max(0, r.length - 1) * 8);
+ };
+ let totals = rowTotal(widths);
+ let need = Math.max(totals[0], totals[1]);
+ if (need > w * 0.94) {
  items.forEach(s => s.el.classList.add('is-compact'));
  widths = items.map(s => Math.min(s.el.offsetWidth || 70, 150));
- total = widths.reduce((a, b) => a + b, 0) + (items.length - 1) * 8;
+ totals = rowTotal(widths);
+ need = Math.max(totals[0], totals[1]);
  }
  const cx = items.reduce((a, s) => a + s.x, 0) / items.length;
- let cursor = Math.max(6, Math.min(cx - total / 2, w - total - 6));
- items.forEach((s, i) => {
- const halfW = widths[i] / 2;
- const x = cursor + halfW;
- cursor += widths[i] + (items.length > 1 ? 8 : 0);
- const row = i % 2;             // alternate rows inside a cluster
- const y = Math.max(c.cy - row * 32, 12);
+ const startX = Math.max(6, Math.min(cx - need / 2, w - need - 6));
+ const rows = [[], []];
+ items.forEach((s, i) => rows[i % 2].push({ s, w: widths[i] }));
+ rows.forEach((row, ri) => {
+ let cursor = startX + (need - totals[ri]) / 2;
+ row.forEach(({ s, w: wI }) => {
+ const x = cursor + wI / 2;
+ cursor += wI + 8;
+ const y = Math.max(s.y - ri * 68, 46);
  s.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
  s.el.style.display = 'block';
+ });
  });
  });
 
