@@ -707,91 +707,182 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  });
 
 
-// The near foreground of the stage camera: a rug, a low sofa, a coffee table
-// and a plant, so the bottom of the frame is a lounge corner instead of bare
-// floor. Noor's rug and pot textures, same set as the rest of the decor.
-function buildLoungeNook() {
+// Reception corner, built to Noor's spec: two seats, one low work table, a rug
+// that marks the zone, a lamp in the corner behind the sofa and a tall plant
+// opposite. Office reception, not a lobby: bright, small, nothing that invites
+// a long sit. Her fabric, rug and poster art are used as material maps.
+function buildReception() {
   const loader = new THREE.TextureLoader();
-  const tex = (f) => {
+  const tex = (f, rep) => {
     const t = loader.load('static/textures/' + f);
     if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
     t.colorSpace = THREE.SRGBColorSpace;
+    if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
     return t;
   };
 
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 2.8),
-    new THREE.MeshStandardMaterial({ map: tex('decor-rug.png'), color: 0x6f5540, roughness: 0.95 }));
+  // Rug: quiet olive, a shade darker than the office floor, sized to the zone.
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4),
+    new THREE.MeshStandardMaterial({ map: tex('rug-square.jpg'), color: 0xb5b18c, roughness: 0.99, envMapIntensity: 0.12 }));
   rug.rotation.x = -Math.PI / 2;
-  rug.position.set(-0.2, 0.014, 0.9);
+  rug.position.set(-2.1, 0.014, 0.9);
   rug.receiveShadow = true;
   scene.add(rug);
 
-  const cloth = new THREE.MeshStandardMaterial({ color: 0x5b5348, roughness: 0.95 });
-  const clothDark = new THREE.MeshStandardMaterial({ color: 0x484138, roughness: 0.95 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.85 });
+  const teal = new THREE.MeshStandardMaterial({ map: tex('fabric-teal.jpg'), roughness: 1.0, envMapIntensity: 0.15, emissive: 0x24322f, emissiveIntensity: 0.5 });
+  const terra = new THREE.MeshStandardMaterial({ map: tex('fabric-terracotta.jpg'), roughness: 1.0, envMapIntensity: 0.15 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.8, envMapIntensity: 0.2 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x2e2b27, roughness: 0.6, metalness: 0.4, envMapIntensity: 0.2 });
 
-  // Low sofa: back toward the camera, seat facing the desks.
+  // A two-seat sofa, back to the near wall, facing the room.
   const sofa = new THREE.Group();
-  sofa.position.set(-3.0, 0, 2.1);
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.34, 1.05), cloth);
-  seat.position.y = 0.36;
-  sofa.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.62, 0.24), clothDark);
-  back.position.set(0, 0.72, 0.46);
+  sofa.position.set(-3.2, 0, 0.75);
+  sofa.rotation.y = Math.PI / 2;   // faces +x, into the room
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.32, 0.85), teal);
+  frame.position.y = 0.34;
+  sofa.add(frame);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.56, 0.2), teal);
+  back.position.set(0, 0.66, 0.33);
   sofa.add(back);
-  [-1.35, 1.35].forEach((ax) => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.5, 1.05), clothDark);
-    arm.position.set(ax, 0.55, 0);
+  const backRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.86, 14), teal);
+  backRoll.rotation.z = Math.PI / 2;
+  backRoll.position.set(0, 0.94, 0.33);
+  sofa.add(backRoll);
+  [-0.95, 0.95].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.85, 14), teal);
+    arm.rotation.x = Math.PI / 2;
+    arm.position.set(ax, 0.6, 0.0);
     sofa.add(arm);
   });
-  // Two cushions, slightly turned.
-  [[-0.75, 0.12], [0.7, -0.1]].forEach(([cx, rz]) => {
-    const cu = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.55),
-      new THREE.MeshStandardMaterial({ color: 0x8a7f6d, roughness: 0.98 }));
-    cu.position.set(cx, 0.6, 0.16);
-    cu.rotation.z = rz;
+  [-0.45, 0.45].forEach((cx) => {
+    const cu = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.16, 0.76), teal);
+    cu.position.set(cx, 0.58, -0.02);
     sofa.add(cu);
   });
-  [-1.25, 1.25].forEach((lx) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.9), wood);
-    leg.position.set(lx, 0.1, 0);
+  [-0.62, 0.62].forEach((cx, i) => {
+    const cu = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.14), terra);
+    cu.position.set(cx, 0.78, 0.24);
+    cu.rotation.x = -0.2;
+    cu.rotation.z = i ? -0.08 : 0.08;
+    sofa.add(cu);
+  });
+  [[-0.82, -0.34], [0.82, -0.34], [-0.82, 0.34], [0.82, 0.34]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.18, 8), metal);
+    leg.position.set(lx, 0.09, lz);
     sofa.add(leg);
   });
   scene.add(sofa);
 
-  // Coffee table in front of the sofa.
+  // Armchair at a conversation angle to the sofa, not facing a screen.
+  const chair = new THREE.Group();
+  chair.position.set(-0.95, 0, 1.55);
+  chair.rotation.y = -2.1;
+  const cFrame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.3, 0.8), teal);
+  cFrame.position.y = 0.34;
+  chair.add(cFrame);
+  const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.54, 0.18), teal);
+  cBack.position.set(0, 0.64, 0.31);
+  chair.add(cBack);
+  [-0.44, 0.44].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.8, 14), teal);
+    arm.rotation.x = Math.PI / 2;
+    arm.position.set(ax, 0.58, 0.0);
+    chair.add(arm);
+  });
+  const cCu = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.15, 0.7), teal);
+  cCu.position.set(0, 0.56, -0.02);
+  chair.add(cCu);
+  const cThrow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.13), terra);
+  cThrow.position.set(0, 0.74, 0.2);
+  cThrow.rotation.x = -0.22;
+  chair.add(cThrow);
+  [[-0.38, -0.3], [0.38, -0.3], [-0.38, 0.3], [0.38, 0.3]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 0.2, 8), metal);
+    leg.position.set(lx, 0.1, lz);
+    chair.add(leg);
+  });
+  scene.add(chair);
+
+  // Low square work table in warm wood: a mug and a notebook, nothing else.
   const table = new THREE.Group();
-  table.position.set(0.7, 0, 1.4);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.75), wood);
+  table.position.set(-2.15, 0, 1.35);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 1.0), wood);
   top.position.y = 0.42;
   table.add(top);
-  [[-0.62, -0.28], [0.62, -0.28], [-0.62, 0.28], [0.62, 0.28]].forEach(([lx, lz]) => {
+  [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.4, 0.07), wood);
     leg.position.set(lx, 0.2, lz);
     table.add(leg);
   });
-  // A mug and a couple of papers on the table, so it is used, not staged.
-  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.12, 14),
-    new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.4 }));
-  mug.position.set(0.4, 0.52, 0.12);
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.11, 14),
+    new THREE.MeshStandardMaterial({ color: 0xe9e3d7, roughness: 0.45 }));
+  mug.position.set(0.26, 0.515, 0.14);
   table.add(mug);
-  const paper = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.22),
-    new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.9 }));
-  paper.position.set(-0.32, 0.47, -0.05);
-  paper.rotation.y = 0.22;
-  table.add(paper);
+  const note = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.025, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0xd8cfba, roughness: 0.95 }));
+  note.position.set(-0.18, 0.475, -0.1);
+  note.rotation.y = 0.16;
+  table.add(note);
   scene.add(table);
 
-  // Planted pot closing the corner.
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.7, 16),
-    new THREE.MeshStandardMaterial({ map: tex('pot-1.png'), roughness: 0.85 }));
-  pot.position.set(3.5, 0.36, 2.2);
-  scene.add(pot);
-  const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10),
-    new THREE.MeshStandardMaterial({ color: 0x2b6b45, roughness: 0.9 }));
-  leaves.position.set(3.5, 0.92, 2.2);
-  leaves.scale.set(1, 0.95, 1);
-  scene.add(leaves);
+  // Floor lamp in the corner behind the sofa.
+  const lamp = new THREE.Group();
+  lamp.position.set(-4.35, 0, 1.85);
+  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16), metal);
+  lBase.position.y = 0.02;
+  lamp.add(lBase);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.55, 10), metal);
+  pole.position.y = 0.79;
+  lamp.add(pole);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 18, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9, side: THREE.DoubleSide,
+      emissive: 0xffe6b8, emissiveIntensity: 0.35 }));
+  shade.position.y = 1.62;
+  lamp.add(shade);
+  const lampLight = new THREE.PointLight(0xffd9a0, 0.22, 5.5);
+  lampLight.position.set(0, 1.55, 0);
+  lamp.add(lampLight);
+  scene.add(lamp);
+
+  // Tall plant in the opposite corner.
+  const plant = new THREE.Group();
+  plant.position.set(-0.25, 0, 1.95);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.5, 14),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a52, roughness: 0.9 }));
+  pot.position.y = 0.25;
+  plant.add(pot);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 8),
+    new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.9 }));
+  stem.position.y = 0.95;
+  plant.add(stem);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b46, roughness: 0.95 });
+  [[0, 1.55, 0, 0.26], [0.2, 1.35, 0.1, 0.19], [-0.18, 1.32, -0.08, 0.18], [0.04, 1.7, -0.12, 0.16]].forEach(([lx, ly, lz, r]) => {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), leafMat);
+    leaf.position.set(lx, ly, lz);
+    leaf.scale.y = 0.85;
+    plant.add(leaf);
+  });
+  scene.add(plant);
+
+  // The office's own poster on a slim freestanding panel behind the sofa, so
+  // the corner carries the office's language instead of a generic picture.
+  const panel = new THREE.Group();
+  panel.position.set(-4.3, 0, 0.9);
+  panel.rotation.y = 0.5;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.65, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: 0.95 }));
+  board.position.y = 1.5;
+  panel.add(board);
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.42),
+    new THREE.MeshStandardMaterial({ map: tex('poster-ahlan.jpg'), roughness: 0.95 }));
+  poster.position.set(0, 1.5, 0.035);
+  panel.add(poster);
+  [-0.42, 0.42].forEach((px) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), metal);
+    post.position.set(px, 0.35, 0);
+    panel.add(post);
+  });
+  scene.add(panel);
 }
 
 function buildProps() {
@@ -833,7 +924,7 @@ function buildProps() {
  buildBreakCorner();
  buildDecor();
  buildProps();
- buildLoungeNook();
+ buildReception();
  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
  // Eight workstations: one per agent on the roster, plus a spare seat.
@@ -1272,12 +1363,17 @@ function buildProps() {
  // سند ونور اسمهم ثابت ومكتوب فوق أصلاً؛ السطر ده بس للوكلاء
  // اللي لسه ما اختاروش اسم (أو لسه من غير مفتاح).
  const isInternal = !!(a.wiring && a.wiring.state === 'internal');
+ // The name the agent chose for itself is the one people should read; the
+ // model it runs on goes underneath as a small tag. An agent that has not
+ // chosen yet shows its model name and no second line: we do not invent a
+ // name for it, and we do not print the same 'has not chosen' sentence
+ // seven times across the room.
  const aliasTxt = (a.chosen_name || '').trim();
- const aliasHtml = aliasTxt ? `<div class="s-alias">${aliasTxt}</div>`
-   : (isInternal ? '' : '<div class="s-alias">لسه ما اختارش اسم</div>');
+ const pillName = aliasTxt || a.name;
+ const aliasHtml = aliasTxt ? `<div class="s-alias">${a.name}</div>` : '';
  const taskTxt = (a.status === 'working' && a.current_task) ? ` · ${a.current_task}` : '';
  el.innerHTML = `<div class="salute-bubble" id="s-bubble-${a.id}">أمرك يا فندم! </div>
- <div class="s-name">${badge}${a.rank || ''} ${a.name}</div>
+ <div class="s-name">${badge}${pillName}</div>
  ${aliasHtml}
  <div class="s-task">${stateTxt}${taskTxt}</div>`;
  el.onclick = () => { if (window.openAgentModal) window.openAgentModal(a.id); };
@@ -1348,7 +1444,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       }
       window.dispatchEvent(new Event('resize'));
     };
-    window.__fixCam = { angle: 0.12, radius: 15, height: 6.0, tx: 0, ty: 2.2, tz: -5.5 };
+    window.__fixCam = { angle: 0.12, radius: 16, height: 6.2, tx: 0, ty: 2.2, tz: -5.5 };
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
@@ -1681,18 +1777,32 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  // soldiers at adjacent desks no longer stack their name pills.
  labelSpots.sort((a, b) => a.x - b.x);
  const placedLabels = [];
- labelSpots.forEach(s => {
+ labelSpots.forEach((s, i) => {
  if (!s.visible) { s.el.style.display = 'none'; return; }
- let y = s.y;
- for (let bumps = 0; bumps < 8; bumps++) {
- const hit = placedLabels.find(p => Math.abs(p.x - s.x) < 130 && Math.abs(p.y - y) < Math.max(p.h, s.h));
- if (!hit) break;
+ // Keep the whole pill inside the canvas: a name clipped by the frame edge
+ // reads as a bug, not as a label.
+ const halfW = Math.min((s.el.offsetWidth || 90) / 2, w / 2 - 4);
+ let x = Math.min(Math.max(s.x, halfW + 4), w - halfW - 4);
+ // Neighbours alternate between two heights so a row of desks never stacks
+ // its names into one column.
+ let y = s.y - (i % 2 ? 12 : 0);
+ const collide = (px, py, hh) => placedLabels.find(p => Math.abs(p.x - px) < 96 && Math.abs(p.y - py) < Math.max(p.h, hh));
+ for (let bumps = 0; bumps < 6; bumps++) {
+ if (!collide(x, y, s.h)) break;
  if (bumps === 0) s.el.classList.add('is-compact');
- y = hit.y - Math.max(hit.h, s.h) - 6;
+ // A side step keeps the name over its own row; a vertical bump is the
+ // fallback for two desks that project almost on top of each other.
+ const step = (bumps % 2 === 0 ? 1 : -1) * 104;
+ const nx = Math.min(Math.max(s.x + step, halfW + 4), w - halfW - 4);
+ if (Math.abs(nx - x) > 1 && !collide(nx, y, s.h)) { x = nx; break; }
+ y = collide(x, y, s.h).y - Math.max(s.h, 34) - 6;
  }
+ // A name that has drifted more than one label height above its desk stops
+ // reading as that desk's name, so it stays anchored near it.
+ y = Math.min(Math.max(y, s.y - 42), s.y + 42);
  y = Math.max(y, 10);
- placedLabels.push({ x: s.x, y, h: s.h });
- s.el.style.transform = `translate(-50%, -100%) translate(${s.x}px, ${y}px)`;
+ placedLabels.push({ x, y, h: s.h });
+ s.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
  s.el.style.display = 'block';
  });
 
@@ -1706,4 +1816,5 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  init();
  }
 })();
+
 
