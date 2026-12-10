@@ -310,6 +310,76 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  scene.add(armory);
  }
 
+
+// Office clutter. A room reads as used when the gaps hold working objects, so
+// this fills the wall runs and the corners with the things an office actually
+// accumulates: shelving behind each pod, filing cabinets, a printer, a water
+// cooler, a coat rack, bins and a few boxes on the floor.
+function buildOfficeClutter() {
+ const g = new THREE.Group();
+ const wood = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.75, envMapIntensity: 0.25 });
+ const steel = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.45, metalness: 0.6, envMapIntensity: 0.4 });
+ const plastic = new THREE.MeshStandardMaterial({ color: 0x2b2f34, roughness: 0.7, envMapIntensity: 0.25 });
+ const card = new THREE.MeshStandardMaterial({ color: 0xb9a98a, roughness: 0.9, envMapIntensity: 0.15 });
+ const blue = new THREE.MeshStandardMaterial({ color: 0x2f6f9e, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.35 });
+
+ const box = (w, h, d, x, y, z, mat) => {
+ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+ m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+ };
+
+ // Shelving unit behind each pod, against the back run of floor.
+ [-3.6, 3.6].forEach((sx) => {
+ box(2.4, 0.06, 0.45, sx, 0.62, -7.4, wood);
+ box(2.4, 0.06, 0.45, sx, 1.16, -7.4, wood);
+ box(2.4, 0.06, 0.45, sx, 1.7, -7.4, wood);
+ [-1.2, 1.2].forEach((ox) => box(0.06, 1.76, 0.45, sx + ox, 0.88, -7.4, wood));
+ // a few binders and boxes on the shelves
+ for (let i = 0; i < 5; i++) {
+ box(0.16, 0.3, 0.3, sx - 0.9 + i * 0.34, 0.81, -7.4, i % 2 ? card : blue);
+ }
+ box(0.5, 0.34, 0.34, sx + 0.55, 1.35, -7.4, card);
+ });
+
+ // Filing cabinets along the left wall.
+ [-6.2, -4.9, -3.6].forEach((cz) => {
+ box(0.62, 1.3, 0.5, -7.6, 0.65, cz, steel);
+ box(0.5, 0.05, 0.02, -7.28, 1.05, cz, plastic);
+ box(0.5, 0.05, 0.02, -7.28, 0.75, cz, plastic);
+ });
+
+ // Printer on a low cabinet, right wall.
+ box(0.7, 0.7, 0.55, 7.5, 0.35, -4.2, steel);
+ box(0.62, 0.3, 0.5, 7.5, 0.86, -4.2, plastic);
+ box(0.4, 0.04, 0.3, 7.5, 1.03, -4.2, card);
+
+ // Water cooler in the far right corner.
+ box(0.4, 1.0, 0.4, 7.4, 0.5, -7.6, steel);
+ box(0.34, 0.45, 0.34, 7.4, 1.22, -7.6, blue);
+
+ // Coat rack near the entrance side.
+ box(0.06, 1.8, 0.06, 5.9, 0.9, 2.6, plastic);
+ box(0.7, 0.05, 0.05, 5.9, 1.72, 2.6, plastic);
+ [[-0.22, 0.03], [0.18, -0.04]].forEach(([ox, oz]) => box(0.3, 0.75, 0.12, 5.9 + ox, 1.35, 2.6 + oz, card));
+
+ // Bins beside each pod, boxes stacked in the corner.
+ [[-1.5, -6.3], [1.5, -6.3], [-5.2, -2.0], [5.2, -2.0]].forEach(([bx, bz]) => {
+ const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.5, 12), plastic);
+ bin.position.set(bx, 0.25, bz); bin.castShadow = true; bin.receiveShadow = true; g.add(bin);
+ });
+ box(0.6, 0.4, 0.5, -6.6, 0.2, -8.2, card);
+ box(0.5, 0.35, 0.45, -6.6, 0.58, -8.2, card);
+ box(0.55, 0.4, 0.5, -5.9, 0.2, -8.3, card);
+
+ // Cables: a thin run from each pod to the wall, so the floor is not swept clean.
+ [[-3.0, -7.4], [3.0, -7.4]].forEach(([cxx, cz2]) => {
+ const run = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 2.2), plastic);
+ run.position.set(cxx, 0.015, cz2 + 1.1); g.add(run);
+ });
+
+ scene.add(g);
+}
+
  function buildGrandCommanderHQ() {
  const hq = new THREE.Group();
  hq.position.set(0, 0, -10.6);
@@ -923,6 +993,7 @@ function buildProps() {
     scene.add(leaves);
   });
 }
+ buildOfficeClutter();
  buildGrandCommanderHQ();
  buildBreakCorner();
  buildDecor();
@@ -932,18 +1003,20 @@ function buildProps() {
 
  // Eight workstations: one per agent on the roster, plus a spare seat.
  deskSlots = [];
+ // Two tight pods of four, facing each other across a 2 m central aisle.
+ // Close enough that one agent could hand a sheet to the next desk.
+ [[-3.0, 0], [3.0, 1]].forEach(([cx, pod]) => {
  for (let r = 0; r < 2; r++) {
- for (let c = 0; c < 4; c++) {
- const x = (c - 1.5) * 4.4;
- const z = -6.0 + r * 4.6;
- const color = SECTOR_COLORS[(r + c) % SECTOR_COLORS.length];
+ for (let c = 0; c < 2; c++) {
+ const x = cx + (c - 0.5) * 2.1;
+ const z = -5.2 + r * 2.3;
+ const color = SECTOR_COLORS[(r + c + pod) % SECTOR_COLORS.length];
  const screenMeshes = createTacticalDesk(x, z, color);
  deskSlots.push({ x, z, color, screenMeshes });
  }
  }
+ });
 
- createArmoryRack(-10.9, -3.6, Math.PI / 2);
- createArmoryRack(10.9, -5.4, -Math.PI / 2);
 
  const tower = new THREE.Group();
  tower.position.set(9.4, 0, -10.4);
@@ -1227,16 +1300,10 @@ function buildProps() {
  accentLight = new THREE.PointLight(0xf59e0b, 1.2, 26);
  accentLight.position.set(0, 6.5, -9.5);
  scene.add(accentLight);
+ // Ceiling pendants: the fittings were three white discs floating at 4.9 m
+ // under a ceiling that never enters the frame. The fittings are gone; the
+ // light they cast stays, because the room is lit by it.
  [[-6.5, 4.9, -4], [6.5, 4.9, -4], [0, 4.9, 5]].forEach(([px, py, pz]) => {
- const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.22, 20, 1, true),
- new THREE.MeshStandardMaterial({ color: 0x8a8072, roughness: 0.7, side: THREE.DoubleSide }));
- shade.position.set(px, py, pz);
- scene.add(shade);
- const disc = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20),
- new THREE.MeshBasicMaterial({ color: 0xfff3dd }));
- disc.rotation.x = Math.PI / 2;
- disc.position.set(px, py - 0.1, pz);
- scene.add(disc);
  const pl = new THREE.PointLight(0xffe9c8, 0.4, 16, 1.6);
  pl.position.set(px, py - 0.2, pz);
  scene.add(pl);
