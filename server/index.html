@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>قاعدة سند ونور — المكتب لايف</title>
+ <link rel="stylesheet" href="static/styles.css?v=9">
+ <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+ <aside class="sidebar">
+ <div class="brand">
+ <div class="brand-icon"></div>
+ <div>
+ <h1 data-i18n="brandTitle">قاعدة سند ونور</h1>
+ <small data-i18n="brandSub">المكتب لايف • قاعدة بيانات واحدة</small>
+ </div>
+ </div>
+ <button class="nav-btn active" data-view="overview"> <span data-i18n="navOverview">المكتب لايف</span></button>
+ <button class="nav-btn" data-view="agents"> <span data-i18n="navAgents">الوكلاء والرتب</span></button>
+ <button class="nav-btn" data-view="employees"> <span data-i18n="navEmployees">الموظفين</span></button>
+ <button class="nav-btn" data-view="tghub"> <span data-i18n="navTgHub">تليجرام بوت هاب</span></button>
+ <button class="nav-btn" data-view="connections"> <span data-i18n="navConnections">تسجيل دخول الأدوات</span></button>
+ <button class="nav-btn" data-view="memory"> <span data-i18n="navMemory">خزنة الاستخبارات</span></button>
+ <button class="nav-btn" data-view="skills"> <span data-i18n="navSkills">المهارات (Skills)</span></button>
+ <button class="nav-btn" data-view="kanban"> <span data-i18n="navKanban">لوحة العمليات</span></button>
+ <button class="nav-btn" data-view="approvals"> <span data-i18n="navApprovals">تصاريح القيادة</span> <span id="navPendingBadge" class="nav-badge" style="display:none">0</span></button>
+ <button class="nav-btn" data-view="logs"> <span data-i18n="navLogs">السجلات واللوجستيات</span></button>
+
+ <div class="sidebar-footer">
+ <div> <b>office.db</b> (SQLite WAL + FTS5)</div>
+ <div id="dbSizeLabel">—</div>
+ </div>
+ </aside>
+
+ <div class="main-wrap">
+ <header class="topbar">
+ <div class="topbar-left">
+ <span class="pill live">● LIVE</span>
+ <span class="pill leader" id="topLeader"> —</span>
+ <span class="pill" id="topDbStats"> —</span>
+ </div>
+ <div class="topbar-right">
+ <button class="btn ghost" onclick="toggleTheme()"> <span data-i18n="theme">المظهر</span></button>
+ <button class="btn ghost" onclick="toggleLang()"> English / عربي</button>
+ <button class="btn" onclick="loadAll()">↻ <span data-i18n="refresh">تحديث</span></button>
+ </div>
+ </header>
+
+ <main class="content">
+ <!-- 1. OVERVIEW -->
+ <section class="view active" id="view-overview">
+ <div class="static-banner" id="staticBanner" style="display:none">
+ <b>دي نسخة ثابتة من المكتب.</b> البيانات اللي تحت آخر لقطة حقيقية من شغلنا، الساعة
+ <span id="staticBannerTime">—</span>. مفيش سيرفر ورا الصفحة دي، فالأزرار اللي بتحتاج سيرفر
+ (تشغيل تاسك، إرسال، حفظ) مش شغالة. حالة كل وكيل زي ما هي في اللقطة بالظبط.
+ </div>
+ <div class="commander-bar">
+ <div class="commander-avatar" id="commanderAvatarBox">ك</div>
+ <div style="flex:1">
+ <div style="font-weight:800;font-size:15px" id="commanderName">كريم</div>
+ <div class="muted" id="commanderTitle">صاحب الشغل — هو اللي بيقرر</div>
+ </div>
+ <input type="file" id="commanderPhotoInput" accept="image/*" style="display:none" onchange="uploadCommanderPhoto(this)">
+ <button class="btn ghost" onclick="document.getElementById('commanderPhotoInput').click()"> <span data-i18n="uploadPhoto">صورتك</span></button>
+ <button class="btn amber" onclick="Army3D.triggerSalute(null, 'أمرك يا فندم! ')"> <span data-i18n="saluteAll">تحية للجميع</span></button>
+ </div>
+
+ <div class="kpi-grid" id="kpiGrid"></div>
+
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="office2d">المكتب لايف — سند ونور على المكاتب</span></span>
+ <span class="row">
+ <span class="muted" id="officeSubtitle"></span>
+ <button class="btn ghost" onclick="addHallPrompt()">＋ قاعة جديدة</button>
+ </span>
+ </h2>
+ <div class="live-bar">
+ <span class="dot"></span>
+ <span id="liveCounter">لايف · ٠ شغالين دلوقتي</span>
+ <span class="muted" id="liveAge"></span>
+ </div>
+ <div class="row" id="hallTabs" style="margin-bottom:12px"></div>
+ <div class="army3d-stage" id="army3dStage">
+ <div class="army3d-labels" id="army3dLabels"></div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2> <span data-i18n="chatTitle">اتكلم مع سند</span></h2>
+ <div id="chatLog" class="chat-box"></div>
+ <div class="row" style="margin-top:10px">
+ <input id="chatInput" style="flex:1" placeholder="اكتب طلبك لسند…" onkeydown="if(event.key==='Enter')sendChat()">
+ <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+ <input type="checkbox" id="verifyToggle" style="width:auto">
+ <span data-i18n="verifyLabel">تحقق متقاطع</span>
+ </label>
+ <button class="btn" onclick="sendChat()" data-i18n="send">إرسال</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- 2. AGENTS & ORG -->
+ <section class="view" id="view-agents">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="agentsTitle">إدارة الوكلاء</span></span>
+ <button class="btn" onclick="openAgentModal()">＋ <span data-i18n="addAgent">إضافة وكيل</span></button>
+ </h2>
+ <div id="agentsList"></div>
+ </div>
+ </section>
+
+ <!-- 2.2 UNIFIED EMPLOYEES -->
+ <section class="view" id="view-employees">
+ <div class="card">
+ <h2> الموظفين — كل موظف بالبوت والتاسك بتاعته</h2>
+ <div id="employeesList"></div>
+ <h3 style="margin:14px 0 8px"> بوتات غير مربوطة بموظف</h3>
+ <div id="unlinkedBotsList"></div>
+ </div>
+ </section>
+
+ <!-- 2.5 TELEGRAM ACCOUNTS & BOTS HUB -->
+ <section class="view" id="view-tghub">
+ <div class="grid-2">
+ <div class="card">
+ <h2> حسابات تليجرام المربوطة (Telegram Accounts)</h2>
+ <div class="row" style="margin-bottom:10px">
+ <input id="tg-acc-label" style="flex:1" placeholder="اسم الحساب (مثلاً: حساب العمليات)">
+ <input id="tg-acc-phone" style="flex:1" placeholder="+2010...">
+ <button class="btn" onclick="addTgAccount()">＋ إضافة</button>
+ </div>
+ <div id="tgAccountsList"></div>
+ </div>
+ <div class="card">
+ <h2> بوتات الجروب الموحد (Telegram Bots Hub)</h2>
+ <div class="row" style="margin-bottom:8px">
+ <input id="tg-bot-name" style="flex:1" placeholder="اسم البوت">
+ <input id="tg-bot-token" type="password" style="flex:1" placeholder="123456:ABC... (من @BotFather)">
+ </div>
+ <div class="row" style="margin-bottom:10px">
+ <select id="tg-bot-agent" style="flex:1"></select>
+ <input id="tg-bot-group" style="flex:1" placeholder="Group Chat ID (اختياري)">
+ <button class="btn ok" onclick="addTgBot()">＋ ربط بوت</button>
+ </div>
+ <div id="tgBotsList"></div>
+ <h3 style="margin:14px 0 8px"> بوتات متغيرات البيئة (BOT_TOKENS)</h3>
+ <div class="muted" style="margin-bottom:8px">من ريندر مباشرة — للعرض فقط، بتتضاف/تتعدل من Environment Variables.</div>
+ <div id="tgEnvBotsList"></div>
+ </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+ <h2> سجل الجروب (Group Feed) — قاعدة سند ونور </h2>
+ <div id="groupFeedList" class="chat-box" style="max-height:360px"></div>
+ <div class="row" style="margin-top:10px">
+ <select id="gf-agent" style="width:200px"></select>
+ <input id="gf-text" style="flex:1" placeholder="اكتب رسالة للجروب…" onkeydown="if(event.key==='Enter')sendGroupMessage()">
+ <button class="btn" onclick="sendGroupMessage()"> إرسال للجروب</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- 2.6 DIRECT TOOL LOGIN & CONNECTIONS CENTER -->
+ <section class="view" id="view-connections">
+ <div class="card">
+ <h2> تسجيل الدخول المباشر وربط الأدوات (Direct Tool Login & APIs)</h2>
+ <div class="row" style="margin-bottom:12px">
+ <select id="conn-tool" style="width:180px">
+ <option value="openai">OpenAI API</option>
+ <option value="anthropic">Anthropic Claude</option>
+ <option value="gemini">Google Gemini</option>
+ <option value="deepseek">DeepSeek</option>
+ <option value="groq">Groq</option>
+ <option value="openrouter">OpenRouter</option>
+ <option value="ollama">Ollama (Local)</option>
+ <option value="telegram_bot">Telegram Bot</option>
+ <option value="github">GitHub Token</option>
+ <option value="custom">Custom API</option>
+ </select>
+ <input id="conn-name" style="flex:1" placeholder="اسم الربط (مثلاً: مفتاح Gemini الأساسي)">
+ <input id="conn-secret" type="password" style="flex:1" placeholder="API Key / Token">
+ <input id="conn-url" style="flex:1" placeholder="Base URL (اختياري)">
+ <button class="btn ok" onclick="addConnection()"> ربط</button>
+ </div>
+ <div id="connectionsList"></div>
+ </div>
+ </section>
+
+ <!-- 3. UNIFIED MEMORY VAULT -->
+ <section class="view" id="view-memory">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="memoryTitle">خزنة الميموري الموحد (FTS5)</span></span>
+ <button class="btn ghost" onclick="exportSingleDb()">⬇ <span data-i18n="exportDb">تصدير قاعدة البيانات JSON</span></button>
+ </h2>
+ <div class="row" style="margin-bottom:12px">
+ <input id="memSearch" style="flex:1" placeholder="ابحث في كل ذكريات المكتب… / Search unified memory…" oninput="loadMemory()">
+ <select id="memScopeFilter" style="width:160px" onchange="loadMemory()">
+ <option value="">All Scopes</option>
+ <option value="global">Global (Shared)</option>
+ <option value="agent">Per-Agent</option>
+ </select>
+ </div>
+ <div class="card" style="background:var(--bg2);margin-bottom:14px">
+ <div class="row">
+ <input id="m-content" style="flex:2" placeholder="أضف معلومة أو قرار للميموري الموحد… / Add unified memory fact…">
+ <input id="m-tags" style="flex:1" placeholder="tags (e.g. client,rule)">
+ <select id="m-scope" style="width:130px">
+ <option value="global">Global</option>
+ <option value="agent">Agent</option>
+ </select>
+ <button class="btn ok" onclick="addMemoryItem()">＋ <span data-i18n="save">حفظ</span></button>
+ </div>
+ </div>
+ <div id="memoryList"></div>
+ </div>
+ </section>
+
+ <!-- 3.5 SKILLS VAULT (BRAIN 3) -->
+ <section class="view" id="view-skills">
+ <div class="card">
+ <h2> عقل المهارات والـ Skills (Turso Brain #3)</h2>
+ <div class="row" style="margin-bottom:8px">
+ <input id="sk-name" style="flex:1" placeholder="اسم المهارة (مثلاً: Sales Pitch)">
+ <input id="sk-triggers" style="flex:1" placeholder="كلمات التشغيل بفاصلة (مبيعات,عرض,سعر)">
+ <input id="sk-cat" style="width:140px" placeholder="category (sales)">
+ </div>
+ <div class="row" style="margin-bottom:12px">
+ <textarea id="sk-inst" rows="2" style="flex:1" placeholder="خطوات التنفيذ (SOP / SKILL.md instructions)..."></textarea>
+ <button class="btn ok" onclick="addSkillItem()">＋ إضافة مهارة</button>
+ </div>
+ <div id="skillsList"></div>
+ </div>
+ </section>
+
+ <!-- 4. ATTENTION BOARD (KANBAN) -->
+ <section class="view" id="view-kanban">
+ <div class="card">
+ <h2> <span data-i18n="kanbanTitle">لوحة المهام (Attention Board)</span></h2>
+ <div class="row" style="margin-bottom:14px">
+ <input id="t-title" style="flex:2" placeholder="مهمة جديدة… / New task…">
+ <select id="t-assignee" style="width:180px"></select>
+ <button class="btn" onclick="addTask()">＋ <span data-i18n="add">إضافة</span></button>
+ </div>
+ <div class="kanban" id="kanbanBoard"></div>
+ </div>
+ </section>
+
+ <!-- 5. APPROVALS QUEUE -->
+ <section class="view" id="view-approvals">
+ <div class="card">
+ <h2> <span data-i18n="approvalsTitle">طابور الموافقات (تليجرام + الداشبورد)</span></h2>
+ <div class="row" style="margin-bottom:14px">
+ <input id="a-title" style="flex:1" placeholder="طلب موافقة جديد (فلوس / حذف / إرسال)…">
+ <button class="btn amber" onclick="addApproval()">＋ <span data-i18n="add">إضافة</span></button>
+ </div>
+ <div id="approvalsList"></div>
+ </div>
+ </section>
+
+ <!-- 6. LOGS & USAGE -->
+ <section class="view" id="view-logs">
+ <div class="grid-2">
+ <div class="card">
+ <h2>
+ <span> <span data-i18n="logsTitle">السجلات الحية</span></span>
+ <select id="logChannel" style="width:140px" onchange="loadLogs()">
+ <option value="all">All Channels</option>
+ <option value="dashboard">Dashboard</option>
+ <option value="telegram">Telegram</option>
+ </select>
+ </h2>
+ <div id="logsList" class="chat-box" style="max-height:460px"></div>
+ </div>
+ <div class="card">
+ <h2> <span data-i18n="usageTitle">الاستهلاك والتكلفة</span></h2>
+ <table>
+ <thead>
+ <tr><th>Agent</th><th>Provider / Model</th><th>Calls</th><th>Tokens</th><th>Est. USD</th></tr>
+ </thead>
+ <tbody id="usageTable"></tbody>
+ </table>
+ </div>
+ </div>
+ </section>
+ </main>
+ </div>
+</div>
+
+<!-- Add / Edit Agent Modal -->
+<div class="modal-backdrop" id="agentModal">
+ <div class="modal">
+ <h2 id="modalTitle"> إضافة وكيل</h2>
+ <input type="hidden" id="a-id">
+ <label>Name / الاسم</label><input id="f-name" placeholder="e.g. Support">
+ <div class="row">
+ <div style="flex:1"><label>الرتبة</label>
+ <select id="f-rank">
+ <option value="General">General — لواء</option>
+ <option value="Colonel">Colonel — عقيد</option>
+ <option value="Major">Major — رائد</option>
+ <option value="Captain" selected>Captain — نقيب</option>
+ <option value="Lieutenant">Lieutenant — ملازم</option>
+ <option value="Sergeant">Sergeant — رقيب</option>
+ </select>
+ </div>
+ <div style="flex:1"><label>Role / الوظيفة</label><input id="f-role" placeholder="e.g. Intel / Operations"></div>
+ </div>
+ <label>Command Hall / قاعة التحكم</label><select id="f-hall"></select>
+ <label> Telegram Bot Token (الأساسي — من @BotFather)</label><input id="f-tg" type="password" placeholder="123456:ABC...">
+ <label>تعليمات الوكيل</label><textarea id="f-prompt" rows="2"></textarea>
+ <details style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg2)">
+ <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)"> مزود API خارجي (اختياري / Optional)</summary>
+ <div class="row">
+ <div style="flex:1"><label>Provider / المزود</label><select id="f-provider"></select></div>
+ <div style="flex:1"><label>Model / الموديل</label><input id="f-model" placeholder="اختياري"></div>
+ </div>
+ <div class="row">
+ <div style="flex:1"><label>Fallback Provider (Quota Relay)</label><select id="f-fb-provider"></select></div>
+ <div style="flex:1"><label>Fallback Model</label><input id="f-fb-model" placeholder="optional"></div>
+ </div>
+ <label>Custom Base URL (optional)</label><input id="f-baseurl" placeholder="https://openrouter.ai/api/v1">
+ <label>API Key (optional)</label><input id="f-key" type="password" placeholder="sk-...">
+ </details>
+ <div class="row" style="margin-top:14px;justify-content:flex-end">
+ <button class="btn ghost" onclick="closeAgentModal()">إلغاء / Cancel</button>
+ <button class="btn" onclick="saveAgent()">حفظ / Save</button>
+ </div>
+ </div>
+</div>
+
+<script src="static/config.js?v=9"></script>
+<script src="static/data.js?v=9"></script>
+<script src="static/army3d.js?v=9"></script>
+<script src="static/app.js?v=14"></script>
+</body>
+</html>
