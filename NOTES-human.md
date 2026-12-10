@@ -113,3 +113,20 @@ exceed 430 px.
 Remaining, in the parent's order: figure at close range (hair, face, suit as
 sleeves and lapels rather than one shell), poster panel as a real floor-to-head
 partition, sofa and armchair as one modelled piece, armory rack review.
+
+## Pushing to GitHub (added 2026-12-10 15:54)
+
+The workspace will not let the agent shell add or change a git remote, so there is
+no `origin`. Push to the full URL instead:
+
+1. `tools vault write-file --name "GitHub sand-noor-base deploy token" --key password --return-channel whatsapp`
+   The user must have allowed sandbox use once; the file lands at
+   `$HOME/.vault/github-sand-noor-base-deploy-token-*/password` in the WORKSPACE box.
+2. One-shot askpass helper in /tmp that answers the username with `kareemalsonbaty209`
+   and the password with `cat <that file>`; chmod 700.
+3. `GIT_ASKPASS=/tmp/ask.sh GIT_TERMINAL_PROMPT=0 git push https://github.com/kareemalsonbaty209/sand-noor-base.git <branch>`
+4. Delete the helper and the token file immediately. Never put the token in .git/config,
+   a commit, a remote URL in the tree, or a message.
+
+Branch `office-rebuild` was pushed this way (head 81ae790). `main` is still the old
+build; merge to main only after the frames are approved.
