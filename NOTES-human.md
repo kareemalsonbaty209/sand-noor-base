@@ -85,3 +85,31 @@ https://static.makehumancommunity.org/about/license.html
 ("All core assets are shared under Creative Commons, CC0 ... free to do as you
 see fit ... no attribution"). App code is AGPL/GPL, assets are not.
 Next: find a CC0 rigged human with a seated pose, or a CC0 seated clip.
+
+## Capture camera (added 2026-12-10 15:00)
+
+Stage mode pins the camera every frame from `window.__fixCam`. Screenshot runs can
+override it from the query string, which is converted into that same proven path
+(an absolute position written straight onto `camera.position` gets overwritten):
+
+    ?stage=1&cx=<camX>&cy=<camY>&cz=<camZ>&tx=<targetX>&ty=<targetY>&tz=<targetZ>&fov=<deg>
+
+`fov` is applied every frame because a later resize pass rebuilds the projection.
+The old `stage=1` camera is angle 0.1, radius 12, height 1.6, target (0, 1.5, -5.5).
+
+Frames used for the 15:00 review set, all at 640x480 (800x600 does not finish
+inside a 112 s headless budget with the HDRI):
+
+- wide:  no cx params, fov=60  -> default eye-level view, all eight desks
+- mid:   no cx params, fov=46  -> same viewpoint, cropped
+- close: cx=-0.1 cy=1.5 cz=0.2 tx=-2.2 ty=1.05 tz=-1.4 fov=36
+
+Labels: `labelSpots` are clustered by screen proximity (48 px vertical, 130 px
+horizontal), each cluster is laid out left to right with an 8 px gap and
+alternating 32 px rows, and the cluster as a whole is centred on its anchors and
+clamped inside the canvas. `is-compact` shrinks the pills when a cluster would
+exceed 430 px.
+
+Remaining, in the parent's order: figure at close range (hair, face, suit as
+sleeves and lapels rather than one shell), poster panel as a real floor-to-head
+partition, sofa and armchair as one modelled piece, armory rack review.
