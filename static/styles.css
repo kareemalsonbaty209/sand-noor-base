@@ -315,6 +315,11 @@ th { color: var(--muted); font-size: 12px; }
 /* Narrow screens: the room fits seven desks across a phone, so labels
    shrink and, where they would collide, drop their detail lines. */
 .soldier-label.is-compact .s-task, .soldier-label.is-compact .s-alias { display: none; }
+/* Close camera: the pill is anchored to a desk a few metres away, so it has to
+   shrink or it swallows the desk it belongs to. */
+.soldier-label.is-small .s-name { font-size: 8px; padding: 0 5px; border-width: 1px; }
+.soldier-label.is-small .s-task { font-size: 7px; max-width: 130px; padding: 0 4px; margin-top: 2px; }
+.soldier-label.is-small .s-alias { font-size: 7px; margin-top: 0; }
 @media (max-width: 560px) {
   .soldier-label .s-name { font-size: 9px; padding: 1px 6px; }
   .soldier-label .s-task { font-size: 8px; max-width: 120px; }

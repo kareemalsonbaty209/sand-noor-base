@@ -332,12 +332,12 @@ function buildWallFurniture() {
 
  // Clock.
  const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), frameMat);
- clockRim.rotation.x = Math.PI / 2; clockRim.position.set(2.6, 4.6, z); scene.add(clockRim);
+ clockRim.rotation.x = Math.PI / 2; clockRim.position.set(0.2, 4.6, z); scene.add(clockRim);
  const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), paperMat);
- clockFace.position.set(2.6, 4.6, z + 0.03); scene.add(clockFace);
+ clockFace.position.set(0.2, 4.6, z + 0.03); scene.add(clockFace);
  [[0.0, 0.26, 0.02, 0.52], [0.15, -0.1, 0.02, 0.36]].forEach(([hx, hy, hw, hh]) => {
  const hand = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, 0.01), frameMat);
- hand.position.set(2.6 + hx, 4.6 + hy, z + 0.05); scene.add(hand);
+ hand.position.set(0.2 + hx, 4.6 + hy, z + 0.05); scene.add(hand);
  });
 
  // Two framed notices.
@@ -352,14 +352,14 @@ function buildWallFurniture() {
  });
 
  // Whiteboard, right of the window at working height.
- panel(2.4, 1.3, 7.2, 2.5, frameMat);
- panel(2.28, 1.18, 7.2, 2.5, boardMat, 0.03);
- [[7.2, 2.75, 1.3, 0.02], [6.8, 2.4, 0.7, 0.015], [7.5, 2.15, 0.9, 0.015]].forEach(([lx, ly, lw, lh]) => {
+ panel(2.4, 1.3, 3.8, 2.5, frameMat);
+ panel(2.28, 1.18, 3.8, 2.5, boardMat, 0.03);
+ [[3.8, 2.75, 1.3, 0.02], [3.4, 2.4, 0.7, 0.015], [4.1, 2.15, 0.9, 0.015]].forEach(([lx, ly, lw, lh]) => {
  const mark = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, 0.01), inkMat);
  mark.position.set(lx, ly, z + 0.035); scene.add(mark);
  });
  const tray = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.1), frameMat);
- tray.position.set(7.2, 1.82, z + 0.06); scene.add(tray);
+ tray.position.set(3.8, 1.82, z + 0.06); scene.add(tray);
 
  // Blinds on the glazing: fourteen slats, half dropped.
  const slatMat = new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.85, side: THREE.DoubleSide });
@@ -373,21 +373,21 @@ function buildWallFurniture() {
 
  // Noticeboard with pinned papers, mid wall where people walk past it.
  const nbFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.35, 0.05), frameMat);
- nbFrame.position.set(10.4, 2.5, z + 0.05); scene.add(nbFrame);
+ nbFrame.position.set(6.6, 2.5, z + 0.05); scene.add(nbFrame);
  const nbCork = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.23, 0.03),
  new THREE.MeshStandardMaterial({ color: 0x9c7c53, roughness: 0.95 }));
- nbCork.position.set(10.4, 2.5, z + 0.07); scene.add(nbCork);
- [[9.7, 2.85, 0.42, 0.55, 0.06], [10.3, 2.72, 0.5, 0.36, -0.08], [10.95, 2.9, 0.36, 0.46, 0.12],
-  [9.85, 2.2, 0.5, 0.34, -0.05], [10.6, 2.15, 0.44, 0.4, 0.09], [11.15, 2.28, 0.3, 0.42, -0.11]].forEach(([nx, ny, nw, nh, rot]) => {
+ nbCork.position.set(6.6, 2.5, z + 0.07); scene.add(nbCork);
+ [[5.9, 2.85, 0.42, 0.55, 0.06], [6.5, 2.72, 0.5, 0.36, -0.08], [7.15, 2.9, 0.36, 0.46, 0.12],
+  [6.05, 2.2, 0.5, 0.34, -0.05], [6.8, 2.15, 0.44, 0.4, 0.09], [7.35, 2.28, 0.3, 0.42, -0.11]].forEach(([nx, ny, nw, nh, rot]) => {
  const paper = new THREE.Mesh(new THREE.BoxGeometry(nw, nh, 0.01), paperMat);
  paper.position.set(nx, ny, z + 0.1); paper.rotation.z = rot; scene.add(paper);
  });
 
  // Air conditioner above the whiteboard end of the wall.
  const ac = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 0.3), new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.6 }));
- ac.position.set(10.6, 4.1, z + 0.15); ac.castShadow = true; scene.add(ac);
+ ac.position.set(9.6, 4.1, z + 0.15); ac.castShadow = true; scene.add(ac);
  const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.06), frameMat);
- acVent.position.set(10.6, 3.96, z + 0.28); scene.add(acVent);
+ acVent.position.set(9.6, 3.96, z + 0.28); scene.add(acVent);
 
  // Cable trunking: one run at 2.35 m with a drop to the dais.
  const trunk = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.13, 0.12), new THREE.MeshStandardMaterial({ color: 0xcfcabd, roughness: 0.8 }));
@@ -397,10 +397,10 @@ function buildWallFurniture() {
 
  // Wall-mounted status screen, near the dais side.
  const statusFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.92, 0.06), frameMat);
- statusFrame.position.set(3.2, 3.15, z + 0.05); scene.add(statusFrame);
+ statusFrame.position.set(1.4, 3.15, z + 0.05); scene.add(statusFrame);
  const statusScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.82),
  new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e3a5f, emissiveIntensity: 0.45 }));
- statusScreen.position.set(3.2, 3.15, z + 0.09); scene.add(statusScreen);
+ statusScreen.position.set(1.4, 3.15, z + 0.09); scene.add(statusScreen);
 
  // Fire extinguisher by the right end of the wall.
  const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 12),
@@ -1667,6 +1667,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       const dx = px - tx, dz = pz - tz;
       window.__fixCam = { angle: Math.atan2(dx, dz), radius: Math.hypot(dx, dz), height: py, tx, ty, tz };
       window.__absCam = { fov: qp.get('fov') ? parseFloat(qp.get('fov')) : 0 };
+      if (qp.get('nolabels') === '1') window.__noLabels = true;
     }
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
@@ -1984,7 +1985,8 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  const x = (pos.x * 0.5 + 0.5) * w;
  const y = (-pos.y * 0.5 + 0.5) * h;
  const bubbleShown = !!(rig.bubbleEl && rig.bubbleEl.classList.contains('show'));
- labelSpots.push({ el: rig.labelEl, x, y, h: bubbleShown ? 62 : 34, visible: pos.z < 1 && y > 6 && y < h - 2 && x > 8 && x < w - 8 });
+ const dist = camera.position.distanceTo(pos);
+ labelSpots.push({ el: rig.labelEl, x, y, h: bubbleShown ? 62 : 34, small: true, visible: pos.z < 1 && y > 6 && y < h - 2 && x > 8 && x < w - 8 });
  }
  });
 
@@ -1999,6 +2001,11 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  // Labels: anchor each pill to its own desk in screen space, then push each
  // cluster apart as a block by row, so four desks that project into the same
  // band of the frame spread out instead of stacking on top of each other.
+ if (window.__noLabels) {
+ labelSpots.forEach(s => { s.el.style.display = 'none'; });
+ renderer.render(scene, camera);
+ return;
+ }
  const vis = labelSpots.filter(s => s.visible);
  labelSpots.forEach(s => { if (!s.visible) s.el.style.display = 'none'; });
 
@@ -2016,7 +2023,7 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
 
  clusters.forEach(c => {
  const items = c.items.slice().sort((a, b) => a.x - b.x);
- items.forEach(s => s.el.classList.remove('is-compact'));
+ items.forEach(s => { s.el.classList.remove('is-compact'); s.el.classList.toggle('is-small', !!s.small); });
  let widths = items.map(s => Math.min(s.el.offsetWidth || 90, 170));
  const rowTotal = (ws) => {
  const rows = [[], []];
