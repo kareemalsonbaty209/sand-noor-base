@@ -381,57 +381,75 @@ function buildOfficeClutter() {
 }
 
  function buildGrandCommanderHQ() {
+ // The commander's desk sits on a low platform: a desk, a chair, a screen and
+ // a shelf behind it. Nothing here should read as furniture you sleep in.
  const hq = new THREE.Group();
  hq.position.set(0, 0, -10.6);
- hq.scale.setScalar(0.56);
- const stageMat = new THREE.MeshStandardMaterial({ color: 0x162030, metalness: 0.55, roughness: 0.35 });
- const goldMat = new THREE.MeshStandardMaterial({ color: 0x8a7350, emissive: 0x8a7350, emissiveIntensity: 0.04, metalness: 0.3, roughness: 0.6 });
- const holoMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.25, roughness: 0.3 });
 
- const tier1 = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.45, 6.2), stageMat);
- tier1.position.y = 0.22;
- hq.add(tier1);
- const tier2 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.45, 5.0), stageMat);
- tier2.position.y = 0.68;
- hq.add(tier2);
- const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 1.0), goldMat);
- step.position.set(0, 0.12, 3.4);
- hq.add(step);
+ const deckMat = new THREE.MeshStandardMaterial({ color: 0x2f2a26, roughness: 0.7, metalness: 0.1, envMapIntensity: 0.25 });
+ const woodMat = new THREE.MeshStandardMaterial({ color: 0x6d4f34, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.35 });
+ const steelMat = new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.4, metalness: 0.75, envMapIntensity: 0.45 });
+ const darkMat = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.6, metalness: 0.3, envMapIntensity: 0.3 });
 
- const deskMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6, roughness: 0.3 });
- const mainDesk = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, 1.2), deskMat);
- mainDesk.position.set(0, 1.42, 0.8);
- hq.add(mainDesk);
- [-2.4, 2.4].forEach(sx => {
- const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.05, 2.6), deskMat);
- wing.position.set(sx, 1.42, -0.4);
- hq.add(wing);
+ // Low platform, one shallow step at the front.
+ const deck = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.26, 3.6), deckMat);
+ deck.position.y = 0.13; deck.castShadow = true; deck.receiveShadow = true; hq.add(deck);
+ const step = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.13, 0.7), deckMat);
+ step.position.set(0, 0.065, 2.05); step.castShadow = true; step.receiveShadow = true; hq.add(step);
+
+ // Desk: wood top, steel legs, 3 m wide.
+ const top = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.07, 0.9), woodMat);
+ top.position.set(0, 1.0, 0.2); top.castShadow = true; top.receiveShadow = true; hq.add(top);
+ [[-1.4, -0.35], [1.4, -0.35], [-1.4, 0.75], [1.4, 0.75]].forEach(([lx, lz]) => {
+ const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.87, 0.07), steelMat);
+ leg.position.set(lx, 0.565, lz); leg.castShadow = true; hq.add(leg);
  });
- const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.08, 0.08), goldMat);
- goldStrip.position.set(0, 1.92, 1.42);
- hq.add(goldStrip);
+ const modesty = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.5, 0.05), woodMat);
+ modesty.position.set(0, 0.78, 0.72); hq.add(modesty);
 
- [-1.75, 0, 1.75].forEach((sx, i) => {
- const scr = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.85, 0.06), holoMat);
- scr.position.set(sx, 2.45, 0.55);
- scr.rotation.y = i === 0 ? 0.28 : (i === 2 ? -0.28 : 0);
- hq.add(scr);
- });
-
- const throne = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.65, 0.25), deskMat);
- throne.position.set(0, 1.85, -0.8);
- hq.add(throne);
-
- const pFrame = new THREE.Mesh(new THREE.BoxGeometry(3.1, 3.1, 0.16), goldMat);
- pFrame.position.set(0, 3.9, -2.1);
- hq.add(pFrame);
-
+ // One screen on the desk, plus keyboard and a mug.
  commanderScreenMesh = new THREE.Mesh(
- new THREE.PlaneGeometry(2.85, 2.85),
+ new THREE.PlaneGeometry(1.15, 0.66),
  new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b, emissiveIntensity: 0.5 })
  );
- commanderScreenMesh.position.set(0, 3.9, -2.01);
+ commanderScreenMesh.position.set(0, 1.55, -0.05);
  hq.add(commanderScreenMesh);
+ const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.73, 0.05), darkMat);
+ bezel.position.set(0, 1.55, -0.08); bezel.castShadow = true; hq.add(bezel);
+ const stand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.1), steelMat);
+ stand.position.set(0, 1.16, -0.06); hq.add(stand);
+ const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.22), steelMat);
+ foot.position.set(0, 1.045, -0.02); hq.add(foot);
+ const keys = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.03, 0.17), darkMat);
+ keys.position.set(0, 1.05, 0.32); hq.add(keys);
+ const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 12), new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.6 }));
+ mug.position.set(0.72, 1.09, 0.28); mug.castShadow = true; hq.add(mug);
+
+ // Office chair behind the desk.
+ const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.52), darkMat);
+ seat.position.set(0, 0.62, 0.95); seat.castShadow = true; hq.add(seat);
+ const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.62, 0.08), darkMat);
+ backRest.position.set(0, 0.96, 1.2); backRest.castShadow = true; hq.add(backRest);
+ const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.4, 10), steelMat);
+ post.position.set(0, 0.4, 0.95); hq.add(post);
+ const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 16), steelMat);
+ base.position.set(0, 0.2, 0.95); hq.add(base);
+
+ // Shelf behind the desk, against the back wall.
+ const shelfW = 2.6;
+ [0.9, 1.5, 2.1].forEach((sy) => {
+ const shelf = new THREE.Mesh(new THREE.BoxGeometry(shelfW, 0.05, 0.36), woodMat);
+ shelf.position.set(0, sy, -1.35); shelf.castShadow = true; shelf.receiveShadow = true; hq.add(shelf);
+ });
+ [-shelfW / 2, shelfW / 2].forEach((sx) => {
+ const side = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.45, 0.36), woodMat);
+ side.position.set(sx, 1.6, -1.35); side.castShadow = true; hq.add(side);
+ });
+ [[-0.8, 0], [-0.45, 1], [-0.1, 0], [0.5, 1]].forEach(([ox, i]) => {
+ const folder = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.24), new THREE.MeshStandardMaterial({ color: i ? 0xb9a98a : 0x2f6f9e, roughness: 0.85 }));
+ folder.position.set(ox, i ? 2.26 : 1.66, -1.35); folder.castShadow = true; hq.add(folder);
+ });
+
  scene.add(hq);
  }
 
