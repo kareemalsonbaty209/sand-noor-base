@@ -624,7 +624,7 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  const floor = new THREE.Mesh(
  new THREE.BoxGeometry(30, 0.4, 28),
  new THREE.MeshStandardMaterial({
- map: woodFloorTexture(), color: 0x8a745c, roughness: 0.4, metalness: 0.03, envMapIntensity: 0.5
+ map: woodFloorTexture(), color: 0x8a745c, roughness: 0.55, metalness: 0.0, envMapIntensity: 0.35
  })
  );
  floor.position.y = -0.2;
@@ -634,7 +634,10 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  // No grid. A grid floor reads as a game board; a matte floor reads as a room.
  gridHelper = null;
 
- const wallMat = new THREE.MeshStandardMaterial({ map: plasterTexture(), color: 0x9b9186, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide });
+ const wallNormal = new THREE.TextureLoader().load('static/textures/decor-wall-n.jpg');
+ const wallRough = new THREE.TextureLoader().load('static/textures/decor-wall-r.jpg');
+ [wallNormal, wallRough].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 3); });
+ const wallMat = new THREE.MeshStandardMaterial({ map: plasterTexture(), color: 0x9b9186, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide, normalMap: wallNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughnessMap: wallRough });
 
  // Noor's painted textures: swap in once decoded, keep the procedural ones as
  // the immediate fallback so the room never flashes empty.
@@ -847,16 +850,16 @@ function buildReception() {
   // Tall plant in the opposite corner.
   const plant = new THREE.Group();
   plant.position.set(-0.25, 0, 1.95);
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.5, 14),
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.44, 14),
     new THREE.MeshStandardMaterial({ color: 0x8a6a52, roughness: 0.9 }));
-  pot.position.y = 0.25;
+  pot.position.y = 0.22;
   plant.add(pot);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 8),
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.78, 8),
     new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.9 }));
-  stem.position.y = 0.95;
+  stem.position.y = 0.78;
   plant.add(stem);
   const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b46, roughness: 0.95 });
-  [[0, 1.55, 0, 0.26], [0.2, 1.35, 0.1, 0.19], [-0.18, 1.32, -0.08, 0.18], [0.04, 1.7, -0.12, 0.16]].forEach(([lx, ly, lz, r]) => {
+  [[0, 1.24, 0, 0.22], [0.18, 1.08, 0.09, 0.16], [-0.16, 1.06, -0.07, 0.15], [0.03, 1.36, -0.1, 0.14]].forEach(([lx, ly, lz, r]) => {
     const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), leafMat);
     leaf.position.set(lx, ly, lz);
     leaf.scale.y = 0.85;
@@ -1190,10 +1193,10 @@ function buildProps() {
  camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 160);
  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
  renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = THREE.PCFShadowMap;
+ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
  if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
  renderer.toneMapping = THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure = 1.0;
+ renderer.toneMappingExposure = 0.95;
  renderer.physicallyCorrectLights = true;
  renderer.setSize(w, h);
  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1201,8 +1204,8 @@ function buildProps() {
 
  // Daylight through the back window: one real sun with soft shadows, a low
  // ambient fill so shadows are not black, and warm ceiling pendants.
- scene.add(new THREE.HemisphereLight(0xdfe9f2, 0x4a3b2c, 0.35));
- const sun = new THREE.DirectionalLight(0xfff2df, 2.0);
+ scene.add(new THREE.HemisphereLight(0xdfe9f2, 0x4a3b2c, 0.32));
+ const sun = new THREE.DirectionalLight(0xfff2df, 1.35);
  sun.position.set(-11, 15, -26);
  sun.target.position.set(-2, 0, 2);
  sun.castShadow = true;
@@ -1238,7 +1241,36 @@ function buildProps() {
  pl.position.set(px, py - 0.2, pz);
  scene.add(pl);
  });
+ // A real HDRI (Poly Haven, CC0) lit the room: the synthetic gradient sky was
+ // only ever a stand-in and it is why every surface looked like plastic. If the
+ // loader or the file is unavailable the synthetic map is still used.
+ // Keep the HDRI as a soft fill, not a second sun: without this every
+ // standard material takes the full environment and the room goes white.
+ function capEnvIntensity() {
+   scene.traverse((o) => {
+     if (!o.isMesh || !o.material) return;
+     const mats = Array.isArray(o.material) ? o.material : [o.material];
+     mats.forEach((m) => {
+       if (m && m.isMeshStandardMaterial) {
+         m.envMapIntensity = (m.userData && m.userData.keepEnv) ? m.envMapIntensity : 0.4;
+       }
+     });
+   });
+ }
  scene.environment = buildEnvironmentMap();
+ (function loadHDRI() {
+   if (!THREE.RGBELoader) return;
+   new THREE.RGBELoader().load('static/hdri/brown_photostudio_02_1k.hdr', (hdr) => {
+     hdr.mapping = THREE.EquirectangularReflectionMapping;
+     const pmrem = new THREE.PMREMGenerator(renderer);
+     const rt = pmrem.fromEquirectangular(hdr);
+     pmrem.dispose();
+     scene.environment = rt.texture;
+     hdr.dispose();
+     capEnvIntensity();
+   }, undefined, () => {});
+ })();
+ setTimeout(() => { try { capEnvIntensity(); } catch (e) {} }, 1200);
 
  buildBaseEnvironment();
 
@@ -1444,7 +1476,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       }
       window.dispatchEvent(new Event('resize'));
     };
-    window.__fixCam = { angle: 0.12, radius: 16, height: 6.2, tx: 0, ty: 2.2, tz: -5.5 };
+    window.__fixCam = { angle: 0.1, radius: 12, height: 1.6, tx: 0, ty: 1.5, tz: -5.5 };
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
