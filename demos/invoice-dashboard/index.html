@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المتابعة — فواتير ومستحقات</title>
+<meta name="description" content="لوحة متابعة بسيطة لفاتورة: قائمة الفواتير، فلترة بالحالة والتاريخ، إجماليات ومدفوع ومتأخر، ورسم شهري. بتقرأ نفس بيانات أداة الفواتير من المتصفح.">
+<meta name="theme-color" content="#0E5B4E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E5B4E'/%3E%3Crect x='9' y='15' width='3.5' height='9' fill='%23F4ECDF'/%3E%3Crect x='14.2' y='11' width='3.5' height='13' fill='%23F4ECDF'/%3E%3Crect x='19.5' y='18' width='3.5' height='6' fill='%23F4ECDF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <a class="brand" href="../invoice-app/index.html" aria-label="لوحة المتابعة — الرئيسية">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="9" y="15" width="3.4" height="9" rx="1" fill="#F4ECDF"/><rect x="14.3" y="11" width="3.4" height="13" rx="1" fill="#F4ECDF"/><rect x="19.6" y="18" width="3.4" height="6" rx="1" fill="#F4ECDF"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>لوحة المتابعة</strong>
+        <small>فواتير ومستحقات</small>
+      </span>
+    </a>
+    <div class="app-bar-actions">
+      <a class="btn btn-ghost btn-sm" href="../invoice-app/index.html">فاتورة جديدة</a>
+      <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">تحديث البيانات</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="page-head">
+    <div>
+      <h1>نظرة على الفواتير</h1>
+      <p class="hint" id="sourceNote">البيانات بتتقرا من نفس المتصفح اللي بتستخدم فيه أداة «فاتورة».</p>
+    </div>
+    <p class="asof" id="asOf">آخر تحديث: —</p>
+  </div>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <p><strong>دي بيانات تجريبية.</strong> مفيش فواتير محفوظة على المتصفح ده لسه. اعمل فاتورة من أداة «فاتورة» واضغط حفظ، وهتلاقيها هنا.</p>
+    <a class="btn btn-primary btn-sm" href="../invoice-app/index.html">افتح أداة الفواتير</a>
+  </div>
+
+  <section class="kpis" aria-label="الإجماليات">
+    <article class="kpi">
+      <p class="kpi-label">إجمالي الفواتير</p>
+      <p class="kpi-value" id="kpiCount">0</p>
+      <p class="kpi-sub" id="kpiCountSub">فاتورة</p>
+    </article>
+    <article class="kpi">
+      <p class="kpi-label">إجمالي المبالغ</p>
+      <p class="kpi-value" id="kpiTotal">0</p>
+      <p class="kpi-sub">بالجنيه</p>
+    </article>
+    <article class="kpi kpi-paid">
+      <p class="kpi-label">اتحصّل</p>
+      <p class="kpi-value" id="kpiPaid">0</p>
+      <p class="kpi-sub" id="kpiPaidSub">0% من الإجمالي</p>
+    </article>
+    <article class="kpi kpi-due">
+      <p class="kpi-label">مستحق</p>
+      <p class="kpi-value" id="kpiDue">0</p>
+      <p class="kpi-sub" id="kpiDueSub">0 فاتورة مفتوحة</p>
+    </article>
+    <article class="kpi kpi-late">
+      <p class="kpi-label">متأخر</p>
+      <p class="kpi-value" id="kpiLate">0</p>
+      <p class="kpi-sub" id="kpiLateSub">0 فاتورة عدّت الاستحقاق</p>
+    </article>
+  </section>
+
+  <div class="grid-main">
+    <section class="panel chart-panel" aria-labelledby="chartTitle">
+      <div class="panel-head">
+        <h2 id="chartTitle">آخر 6 شهور</h2>
+        <p class="panel-note">إجمالي كل شهر بحسب تاريخ الإصدار</p>
+      </div>
+      <div class="chart" id="chart"></div>
+    </section>
+
+    <section class="panel side-panel" aria-labelledby="statusTitle">
+      <div class="panel-head">
+        <h2 id="statusTitle">الحالات</h2>
+      </div>
+      <ul class="status-list" id="statusList"></ul>
+      <div class="aging" id="aging"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="tableTitle">
+    <div class="panel-head panel-head-row">
+      <h2 id="tableTitle">الفواتير</h2>
+      <p class="panel-note" id="resultCount">—</p>
+    </div>
+
+    <form class="filters" id="filters" role="search">
+      <label class="field field-search">
+        <span>بحث</span>
+        <input id="searchInput" type="search" placeholder="اسم العميل أو رقم الفاتورة">
+      </label>
+      <label class="field">
+        <span>الحالة</span>
+        <select id="statusFilter">
+          <option value="all">كل الحالات</option>
+          <option value="paid">مدفوعة</option>
+          <option value="unpaid">غير مدفوعة</option>
+          <option value="overdue">متأخرة</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>من تاريخ</span>
+        <input id="fromDate" type="date">
+      </label>
+      <label class="field">
+        <span>إلى تاريخ</span>
+        <input id="toDate" type="date">
+      </label>
+      <label class="field">
+        <span>الترتيب</span>
+        <select id="sortBy">
+          <option value="date-desc">الأحدث أولاً</option>
+          <option value="date-asc">الأقدم أولاً</option>
+          <option value="total-desc">الأكبر مبلغًا</option>
+          <option value="client-asc">اسم العميل</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost btn-sm reset-btn" id="resetFilters" type="button">مسح الفلاتر</button>
+    </form>
+
+    <div class="table-wrap">
+      <table class="data-table" id="invoiceTable">
+        <thead>
+          <tr>
+            <th scope="col">رقم المستند</th>
+            <th scope="col">العميل</th>
+            <th scope="col">الإصدار</th>
+            <th scope="col">الاستحقاق</th>
+            <th scope="col" class="cellnum">الإجمالي</th>
+            <th scope="col">الحالة</th>
+            <th scope="col"><span class="sr-only">فتح</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <p class="empty-state" id="emptyState" hidden>مفيش نتايج مطابقة للفلاتر الحالية.</p>
+    </div>
+
+    <div class="table-foot">
+      <p>المعروض: <b id="shownTotal">0</b> من إجمالي <b id="allTotal">0</b></p>
+      <p>إجمالي المعروض: <b id="shownAmount" class="money">0.00 ج.م</b></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>لوحة متابعة بتقرأ بيانات أداة «فاتورة» من نفس المتصفح. مفيش سيرفر ومفيش إرسال لأي مكان.</p>
+  <p><a href="../invoice-app/index.html">أداة الفواتير</a> · <a href="../clinic-site/index.html">موقع العيادة</a></p>
+</footer>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
