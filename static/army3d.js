@@ -723,7 +723,7 @@ function buildReception() {
 
   // Rug: quiet olive, a shade darker than the office floor, sized to the zone.
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4),
-    new THREE.MeshStandardMaterial({ map: tex('rug-square.jpg'), color: 0xb5b18c, roughness: 0.99, envMapIntensity: 0.12 }));
+    new THREE.MeshStandardMaterial({ map: tex('rug-square.jpg'), color: 0xc6c29c, roughness: 0.99, envMapIntensity: 0.12 }));
   rug.rotation.x = -Math.PI / 2;
   rug.position.set(-2.1, 0.014, 0.9);
   rug.receiveShadow = true;
@@ -827,7 +827,7 @@ function buildReception() {
 
   // Floor lamp in the corner behind the sofa.
   const lamp = new THREE.Group();
-  lamp.position.set(-4.35, 0, 1.85);
+  lamp.position.set(-4.5, 0, 1.6);
   const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16), metal);
   lBase.position.y = 0.02;
   lamp.add(lBase);
@@ -869,13 +869,13 @@ function buildReception() {
   const panel = new THREE.Group();
   panel.position.set(-4.3, 0, 0.9);
   panel.rotation.y = 0.5;
-  const board = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.65, 0.06),
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.95, 0.06),
     new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: 0.95 }));
-  board.position.y = 1.5;
+  board.position.y = 1.6;
   panel.add(board);
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.42),
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.74),
     new THREE.MeshStandardMaterial({ map: tex('poster-ahlan.jpg'), roughness: 0.95 }));
-  poster.position.set(0, 1.5, 0.035);
+  poster.position.set(0, 1.6, 0.035);
   panel.add(poster);
   [-0.42, 0.42].forEach((px) => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), metal);
