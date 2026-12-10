@@ -433,7 +433,7 @@ let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight 
  });
 
  // Two lamps whose light actually lands: a visible warm pool on the floor.
- [[-10.6, -3.4], [10.6, -3.4]].forEach(([lx, lz]) => {
+ [].forEach(([lx, lz]) => {   // corner floor lamps removed: their shades read as floating discs
  const lamp = new THREE.Group();
  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.09, 14), darkWood);
  base.position.y = 0.045;
@@ -1477,6 +1477,14 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       window.dispatchEvent(new Event('resize'));
     };
     window.__fixCam = { angle: 0.1, radius: 12, height: 1.6, tx: 0, ty: 1.5, tz: -5.5 };
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('cx') !== null) {
+      const px = parseFloat(qp.get('cx')), py = parseFloat(qp.get('cy')), pz = parseFloat(qp.get('cz'));
+      const tx = parseFloat(qp.get('tx') || '0'), ty = parseFloat(qp.get('ty') || '1.45'), tz = parseFloat(qp.get('tz') || '-6');
+      const dx = px - tx, dz = pz - tz;
+      window.__fixCam = { angle: Math.atan2(dx, dz), radius: Math.hypot(dx, dz), height: py, tx, ty, tz };
+      window.__absCam = { fov: qp.get('fov') ? parseFloat(qp.get('fov')) : 0 };
+    }
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
@@ -1722,6 +1730,7 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  camAngle += dt * 0.09;
  }
 
+   if (window.__absCam && window.__absCam.fov) { camera.fov = window.__absCam.fov; camera.updateProjectionMatrix(); }
    if (window.__fixCam) {
      camAngle = window.__fixCam.angle; camRadius = window.__fixCam.radius;
      camHeight = window.__fixCam.height; camTarget.set(window.__fixCam.tx, window.__fixCam.ty, window.__fixCam.tz);
@@ -1804,38 +1813,45 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  labelSpots.push({ el: s.el, x, y, h: 34, visible: pos.z < 1 });
  });
 
- // De-overlap soldier name labels: sort by screen x, then push any label
- // that would collide with an already-placed one upward, so clusters of
- // soldiers at adjacent desks no longer stack their name pills.
- labelSpots.sort((a, b) => a.x - b.x);
- const placedLabels = [];
- labelSpots.forEach((s, i) => {
- if (!s.visible) { s.el.style.display = 'none'; return; }
- // Keep the whole pill inside the canvas: a name clipped by the frame edge
- // reads as a bug, not as a label.
- const halfW = Math.min((s.el.offsetWidth || 90) / 2, w / 2 - 4);
- let x = Math.min(Math.max(s.x, halfW + 4), w - halfW - 4);
- // Neighbours alternate between two heights so a row of desks never stacks
- // its names into one column.
- let y = s.y - (i % 2 ? 12 : 0);
- const collide = (px, py, hh) => placedLabels.find(p => Math.abs(p.x - px) < 96 && Math.abs(p.y - py) < Math.max(p.h, hh));
- for (let bumps = 0; bumps < 6; bumps++) {
- if (!collide(x, y, s.h)) break;
- if (bumps === 0) s.el.classList.add('is-compact');
- // A side step keeps the name over its own row; a vertical bump is the
- // fallback for two desks that project almost on top of each other.
- const step = (bumps % 2 === 0 ? 1 : -1) * 104;
- const nx = Math.min(Math.max(s.x + step, halfW + 4), w - halfW - 4);
- if (Math.abs(nx - x) > 1 && !collide(nx, y, s.h)) { x = nx; break; }
- y = collide(x, y, s.h).y - Math.max(s.h, 34) - 6;
+ // Labels: anchor each pill to its own desk in screen space, then push each
+ // cluster apart as a block by row, so four desks that project into the same
+ // band of the frame spread out instead of stacking on top of each other.
+ const vis = labelSpots.filter(s => s.visible);
+ labelSpots.forEach(s => { if (!s.visible) s.el.style.display = 'none'; });
+
+ const clusters = [];
+ vis.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x)).forEach(s => {
+ const c = clusters.find(c => Math.abs(c.cy - s.y) < 48 && s.x > c.minX - 130 && s.x < c.maxX + 130);
+ if (c) {
+ c.items.push(s);
+ c.cy = c.cy * (c.items.length - 1) / c.items.length + s.y / c.items.length;
+ c.minX = Math.min(c.minX, s.x); c.maxX = Math.max(c.maxX, s.x);
+ } else {
+ clusters.push({ items: [s], cy: s.y, minX: s.x, maxX: s.x });
  }
- // A name that has drifted more than one label height above its desk stops
- // reading as that desk's name, so it stays anchored near it.
- y = Math.min(Math.max(y, s.y - 42), s.y + 42);
- y = Math.max(y, 10);
- placedLabels.push({ x, y, h: s.h });
+ });
+
+ clusters.forEach(c => {
+ const items = c.items.slice().sort((a, b) => a.x - b.x);
+ items.forEach(s => s.el.classList.remove('is-compact'));
+ let widths = items.map(s => Math.min(s.el.offsetWidth || 90, 170));
+ let total = widths.reduce((a, b) => a + b, 0) + (items.length - 1) * 10;
+ if (total > Math.min(w * 0.92, 430)) {
+ items.forEach(s => s.el.classList.add('is-compact'));
+ widths = items.map(s => Math.min(s.el.offsetWidth || 70, 150));
+ total = widths.reduce((a, b) => a + b, 0) + (items.length - 1) * 8;
+ }
+ const cx = items.reduce((a, s) => a + s.x, 0) / items.length;
+ let cursor = Math.max(6, Math.min(cx - total / 2, w - total - 6));
+ items.forEach((s, i) => {
+ const halfW = widths[i] / 2;
+ const x = cursor + halfW;
+ cursor += widths[i] + (items.length > 1 ? 8 : 0);
+ const row = i % 2;             // alternate rows inside a cluster
+ const y = Math.max(c.cy - row * 32, 12);
  s.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
  s.el.style.display = 'block';
+ });
  });
 
  renderer.render(scene, camera);
