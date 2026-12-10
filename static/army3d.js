@@ -35,10 +35,10 @@
  let breakSlots = []; // [{x, z}] inside the 3D Coffee Break Corner
  let labelsContainer = null;
  let emptyLabelSpots = [];
-let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight = 6.3;
- let camTarget = new THREE.Vector3(0, 0.5, -4.4);
+let isDragging = false, prevX = 0, camAngle = 0.14, camRadius = 10.2, camHeight = 5.1;
+ let camTarget = new THREE.Vector3(2.6, 0.9, -4.6);
  let desiredCam = null; // { angle, radius, height, target }
- let autoOrbit = true;
+ let autoOrbit = false;
  let dataPulses = [];
  let initialized = false;
 
@@ -662,13 +662,13 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight 
  scene.add(m);
  return m;
  };
- addWall(winL + 14, 6.5, 0.6, (winL - 14) / 2, 3.25, WALL_Z);           // left of window
- addWall(14 - winR, 6.5, 0.6, (winR + 14) / 2, 3.25, WALL_Z);           // right of window
+ addWall(winL + 14, 8.6, 0.6, (winL - 14) / 2, 4.3, WALL_Z);           // left of window
+ addWall(14 - winR, 8.6, 0.6, (winR + 14) / 2, 4.3, WALL_Z);           // right of window
  addWall(winR - winL, winB, 0.6, (winL + winR) / 2, winB / 2, WALL_Z);  // under the sill
- addWall(winR - winL, 6.5 - winT, 0.6, (winL + winR) / 2, (winT + 6.5) / 2, WALL_Z); // above
+ addWall(winR - winL, 8.6 - winT, 0.6, (winL + winR) / 2, (winT + 8.6) / 2, WALL_Z); // above
  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xcfc7ba, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide });
- const ceiling = new THREE.Mesh(new THREE.BoxGeometry(30, 0.3, 28), ceilMat);
- ceiling.position.set(0, 6.55, -6.0);
+ const ceiling = new THREE.Mesh(new THREE.BoxGeometry(70, 0.3, 70), ceilMat);
+ ceiling.position.set(0, 8.6, -6.0);
  ceiling.receiveShadow = true;
  scene.add(ceiling);
  // Window frame and the daylight behind it.
@@ -700,15 +700,49 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight 
  // The sun does the lighting; a painted patch on the floor just washed the
  // room out, so there is none.
  [-13.9, 13.9].forEach(wx => {
- const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 7.2, 26), wallMat);
- sideWall.position.set(wx, 3.6, 0);
+ const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.6, 26), wallMat);
+ sideWall.position.set(wx, 4.3, 0);
  sideWall.receiveShadow = true;
  scene.add(sideWall);
  });
 
+
+function buildProps() {
+  const loader = new THREE.TextureLoader();
+  const map = (f) => {
+    const t = loader.load('static/textures/' + f);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  // Posters on the back wall, either side of the window.
+  [[-9.4, 2.9, 'poster-1.png'], [-6.0, 2.9, 'poster-2.png']].forEach(([x, y, f]) => {
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.55),
+      new THREE.MeshStandardMaterial({ map: map(f), roughness: 0.9 }));
+    poster.position.set(x, y, -12.54);
+    scene.add(poster);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.65, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.8 }));
+    frame.position.set(x, y, -12.58);
+    scene.add(frame);
+  });
+  // Planted pots along the right wall.
+  [[12.5, -6.0], [12.5, 4.4]].forEach(([x, z]) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.8, 16),
+      new THREE.MeshStandardMaterial({ map: map('pot-1.png'), roughness: 0.85 }));
+    pot.position.set(x, 0.4, z);
+    pot.castShadow = true; pot.receiveShadow = true;
+    scene.add(pot);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2f7d4f, roughness: 0.85 }));
+    leaves.position.set(x, 1.15, z);
+    leaves.scale.set(1, 0.9, 1);
+    scene.add(leaves);
+  });
+}
  buildGrandCommanderHQ();
  buildBreakCorner();
  buildDecor();
+ buildProps();
  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
  // Eight workstations: one per agent on the roster, plus a spare seat.
@@ -968,7 +1002,7 @@ let isDragging = false, prevX = 0, camAngle = 0.34, camRadius = 10.6, camHeight 
  const h = container.clientHeight || 540;
 
  scene = new THREE.Scene();
- scene.background = new THREE.Color(0x141210);
+ scene.background = new THREE.Color(0xb3aa9c);
  scene.fog = null;
 
  camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 160);
@@ -1223,6 +1257,7 @@ const SEAT_BACK = -0.04; // nudge back so the body rests on the seat, not the ed
       }
       window.dispatchEvent(new Event('resize'));
     };
+    window.__fixCam = { angle: 0.30, radius: 10.4, height: 5.4, tx: 1.8, ty: 0.9, tz: -4.4 };
     setTimeout(go, 400); setTimeout(go, 2500);
   } catch (e) {}
 })();
@@ -1458,6 +1493,10 @@ function triggerSalute(agentIds = null, message = 'أمرك يا فندم! ') {
  camAngle += dt * 0.09;
  }
 
+   if (window.__fixCam) {
+     camAngle = window.__fixCam.angle; camRadius = window.__fixCam.radius;
+     camHeight = window.__fixCam.height; camTarget.set(window.__fixCam.tx, window.__fixCam.ty, window.__fixCam.tz);
+   }
    camera.position.x = camTarget.x + Math.sin(camAngle) * camRadius;
    camera.position.z = camTarget.z + Math.cos(camAngle) * camRadius;
    camera.position.y = camHeight;
